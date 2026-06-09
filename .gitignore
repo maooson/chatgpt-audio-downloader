@@ -11,6 +11,7 @@ out/
 .playwright-mcp/
 landing-desktop.png
 landing-mobile.png
+landing-ui-*-check.png
 
 # logs
 npm-debug.log*

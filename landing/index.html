@@ -19,20 +19,21 @@
     <style>
       :root {
         color-scheme: light;
-        --bg: #f6fafc;
-        --paper: #ffffff;
-        --panel: #eef5f8;
-        --panel-strong: #e6f0f5;
-        --ink: #263247;
-        --muted: #718096;
-        --soft: #97a7bd;
-        --line: #d9e7f0;
-        --line-strong: #c8dbe8;
+        --bg: #f7f6f2;
+        --paper: #fffdf8;
+        --panel: #eef3f6;
+        --panel-strong: #e5edf2;
+        --ink: #252b3a;
+        --muted: #6d778a;
+        --soft: #98a3b2;
+        --line: #dbe4ea;
+        --line-strong: #c9d7e0;
         --accent: #6155f5;
-        --accent-2: #4ab6a6;
+        --accent-2: #4fb3a6;
         --accent-dark: #4739df;
-        --radius: 24px;
-        --shadow: 0 24px 80px rgba(60, 76, 105, 0.14);
+        --warm: #d98d5f;
+        --radius: 22px;
+        --shadow: 0 28px 90px rgba(72, 80, 96, 0.12);
       }
 
       * {
@@ -47,8 +48,8 @@
         margin: 0;
         min-width: 320px;
         background:
-          radial-gradient(circle at 88% 2%, rgba(222, 235, 242, 0.95) 0 23vw, transparent 23.2vw),
-          radial-gradient(circle at 8% 70%, rgba(226, 238, 245, 0.9) 0 22vw, transparent 22.2vw),
+          radial-gradient(circle at 87% 6%, rgba(216, 229, 236, 0.72) 0 25vw, transparent 25.2vw),
+          linear-gradient(180deg, rgba(255, 253, 248, 0.72), rgba(239, 246, 249, 0.68)),
           var(--bg);
         color: var(--ink);
         font-family:
@@ -73,7 +74,7 @@
       }
 
       .page {
-        width: min(1120px, calc(100% - 40px));
+        width: min(1180px, calc(100% - 48px));
         margin: 0 auto;
       }
 
@@ -82,7 +83,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 20px;
-        padding: 22px 0 10px;
+        padding: 26px 0 8px;
       }
 
       .brand {
@@ -90,24 +91,24 @@
         align-items: center;
         min-width: 0;
         gap: 12px;
-        font-size: 17px;
-        font-weight: 820;
+        font-size: 16px;
+        font-weight: 780;
         text-decoration: none;
       }
 
       .brand img {
-        width: 36px;
-        height: 36px;
+        width: 34px;
+        height: 34px;
         border-radius: 50%;
       }
 
       .nav-links {
         display: flex;
         align-items: center;
-        gap: 18px;
+        gap: 22px;
         color: var(--muted);
         font-size: 14px;
-        font-weight: 760;
+        font-weight: 720;
       }
 
       .nav-links a {
@@ -120,63 +121,83 @@
 
       .hero {
         display: grid;
-        grid-template-columns: minmax(0, 0.98fr) minmax(360px, 1fr);
+        grid-template-columns: minmax(0, 0.92fr) minmax(430px, 0.98fr);
         align-items: center;
-        gap: clamp(32px, 6vw, 76px);
-        min-height: calc(100vh - 74px);
-        padding: clamp(34px, 6vw, 70px) 0 clamp(42px, 6vw, 80px);
+        gap: clamp(34px, 7vw, 94px);
+        min-height: calc(100vh - 68px);
+        padding: clamp(38px, 5.5vw, 74px) 0 clamp(46px, 6vw, 82px);
       }
 
       .hero-copy {
         min-width: 0;
       }
 
-      .mark {
-        width: 96px;
-        height: 96px;
-        margin-bottom: 26px;
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 18px;
+        color: color-mix(in srgb, var(--ink) 72%, var(--muted));
+        font-size: 13px;
+        font-weight: 760;
+        letter-spacing: 0;
+      }
+
+      .eyebrow::before {
+        width: 8px;
+        height: 8px;
         border-radius: 50%;
-        box-shadow: 0 18px 48px rgba(97, 85, 245, 0.24);
+        background: var(--warm);
+        content: "";
+      }
+
+      .mark {
+        width: 72px;
+        height: 72px;
+        margin-bottom: 24px;
+        border-radius: 50%;
+        box-shadow: 0 18px 44px rgba(97, 85, 245, 0.2);
       }
 
       h1 {
-        max-width: 720px;
+        max-width: 620px;
         margin: 0;
-        font-size: clamp(42px, 6vw, 78px);
-        line-height: 0.98;
+        font-size: clamp(40px, 5.4vw, 68px);
+        font-weight: 760;
+        line-height: 1.02;
         letter-spacing: 0;
         text-wrap: balance;
       }
 
       .lead {
-        max-width: 640px;
-        margin: 24px 0 0;
+        max-width: 570px;
+        margin: 22px 0 0;
         color: var(--muted);
-        font-size: clamp(19px, 2.2vw, 26px);
-        font-weight: 720;
-        line-height: 1.35;
+        font-size: clamp(18px, 1.6vw, 22px);
+        font-weight: 640;
+        line-height: 1.45;
         text-wrap: pretty;
       }
 
       .actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
-        margin-top: 34px;
+        gap: 10px;
+        margin-top: 28px;
       }
 
       .button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-height: 48px;
+        min-height: 44px;
         border: 1px solid var(--line-strong);
         border-radius: 999px;
-        padding: 0 20px;
+        padding: 0 18px;
         background: var(--paper);
         color: var(--ink);
-        font-size: 15px;
-        font-weight: 820;
+        font-size: 14px;
+        font-weight: 760;
         text-decoration: none;
         transition:
           transform 0.18s ease,
@@ -195,71 +216,77 @@
         color: #fff;
       }
 
+      .button.primary:hover {
+        background: var(--accent-dark);
+      }
+
       .feature-stack {
         display: grid;
-        gap: 14px;
-        max-width: 430px;
-        margin-top: 38px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        max-width: 620px;
+        margin-top: 34px;
       }
 
       .feature {
         display: grid;
-        grid-template-columns: 44px 1fr;
-        align-items: center;
-        gap: 14px;
-        min-height: 70px;
+        grid-template-columns: 26px 1fr;
+        align-items: start;
+        gap: 10px;
+        min-height: 112px;
         border: 1px solid var(--line);
-        border-radius: 20px;
-        background: rgba(255, 255, 255, 0.62);
-        padding: 13px 17px;
+        border-radius: 18px;
+        background: rgba(255, 253, 248, 0.78);
+        padding: 16px 15px;
       }
 
       .feature svg {
-        width: 28px;
-        height: 28px;
+        width: 22px;
+        height: 22px;
         color: var(--accent);
-        stroke-width: 2.3;
+        stroke-width: 2.2;
       }
 
       .feature strong {
         display: block;
-        font-size: 18px;
-        line-height: 1.2;
+        font-size: 15px;
+        line-height: 1.25;
       }
 
       .feature span {
         display: block;
-        margin-top: 3px;
+        margin-top: 5px;
         color: var(--muted);
-        font-size: 14px;
-        font-weight: 700;
+        font-size: 13px;
+        font-weight: 620;
+        line-height: 1.35;
       }
 
       .phone {
         position: relative;
         min-width: 0;
         border: 1px solid var(--line-strong);
-        border-radius: 34px;
-        background: rgba(255, 255, 255, 0.74);
-        padding: 22px;
+        border-radius: 30px;
+        background: rgba(255, 253, 248, 0.78);
+        padding: 18px;
         box-shadow: var(--shadow);
       }
 
       .phone::before {
         position: absolute;
-        inset: 14px;
+        inset: 12px;
         z-index: -1;
-        border-radius: 28px;
-        background: var(--panel);
+        border-radius: 25px;
+        background: color-mix(in srgb, var(--panel) 82%, #fff);
         content: "";
       }
 
       .panel {
-        min-height: 540px;
+        min-height: 492px;
         border: 1px solid var(--line);
-        border-radius: 26px;
-        background: #f7fafc;
-        padding: 22px;
+        border-radius: 24px;
+        background: rgba(249, 251, 252, 0.9);
+        padding: 18px;
       }
 
       .tabs,
@@ -268,18 +295,19 @@
         grid-template-columns: 1fr 1fr;
         gap: 4px;
         border: 1px solid #dde8ef;
-        border-radius: 15px;
-        background: #eaf2f7;
+        border-radius: 14px;
+        background: #e9f0f4;
         padding: 4px;
       }
 
       .tab,
       .segment {
         min-width: 0;
-        border-radius: 11px;
-        padding: 9px 10px;
+        border-radius: 10px;
+        padding: 8px 10px;
         color: var(--muted);
-        font-weight: 820;
+        font-size: 14px;
+        font-weight: 760;
         text-align: center;
         white-space: nowrap;
       }
@@ -291,31 +319,32 @@
       }
 
       .panel h2 {
-        margin: 26px 0 0;
-        font-size: 28px;
-        line-height: 1.05;
+        margin: 24px 0 0;
+        font-size: 25px;
+        font-weight: 760;
+        line-height: 1.08;
       }
 
       .panel .sub {
-        margin: 7px 0 22px;
+        margin: 6px 0 18px;
         color: var(--muted);
-        font-size: 16px;
-        font-weight: 760;
+        font-size: 14px;
+        font-weight: 650;
       }
 
       .download-card,
       .settings-card,
       .ready-card {
         border: 1px solid var(--line);
-        border-radius: 22px;
+        border-radius: 18px;
         background: var(--paper);
       }
 
       .download-card {
         display: grid;
         grid-template-columns: 1fr auto;
-        gap: 14px;
-        padding: 18px;
+        gap: 12px;
+        padding: 16px;
       }
 
       .download-card > div {
@@ -325,8 +354,8 @@
       .file-title {
         min-width: 0;
         overflow: hidden;
-        font-size: 17px;
-        font-weight: 850;
+        font-size: 15px;
+        font-weight: 760;
         line-height: 1.25;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -334,10 +363,10 @@
 
       .meta {
         overflow: hidden;
-        margin-top: 7px;
+        margin-top: 6px;
         color: var(--muted);
-        font-size: 14px;
-        font-weight: 720;
+        font-size: 13px;
+        font-weight: 620;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
@@ -346,8 +375,8 @@
         display: inline-block;
         margin-top: 8px;
         color: var(--accent);
-        font-size: 14px;
-        font-weight: 850;
+        font-size: 13px;
+        font-weight: 760;
         text-decoration: none;
       }
 
@@ -356,24 +385,24 @@
         border-radius: 999px;
         background: var(--accent);
         color: #fff;
-        padding: 6px 11px;
-        font-size: 12px;
-        font-weight: 900;
+        padding: 5px 9px;
+        font-size: 11px;
+        font-weight: 820;
       }
 
       .settings-card {
         display: grid;
-        margin-top: 22px;
+        margin-top: 18px;
         overflow: hidden;
       }
 
       .setting-row {
         display: grid;
-        grid-template-columns: 140px 1fr;
+        grid-template-columns: 122px 1fr;
         align-items: center;
-        gap: 14px;
-        min-height: 76px;
-        padding: 14px 18px;
+        gap: 12px;
+        min-height: 66px;
+        padding: 12px 16px;
       }
 
       .setting-row + .setting-row {
@@ -381,7 +410,8 @@
       }
 
       .setting-row strong {
-        font-size: 16px;
+        font-size: 14px;
+        font-weight: 740;
       }
 
       .segmented.three {
@@ -389,69 +419,74 @@
       }
 
       .segment {
-        font-size: 13px;
+        font-size: 12px;
       }
 
       .ready-card {
-        margin-top: 22px;
-        padding: 18px;
+        margin-top: 18px;
+        padding: 15px 16px;
         background: var(--panel-strong);
       }
 
       .ready-card strong {
         display: block;
-        font-size: 16px;
+        font-size: 14px;
+        font-weight: 760;
       }
 
       .ready-card span {
         display: block;
         margin-top: 3px;
         color: var(--muted);
-        font-size: 13px;
-        font-weight: 740;
+        font-size: 12px;
+        font-weight: 620;
       }
 
       .section {
-        padding: 46px 0 82px;
+        padding: 42px 0 72px;
       }
 
       .section h2 {
         margin: 0;
-        font-size: clamp(32px, 4vw, 48px);
-        line-height: 1.04;
+        font-size: clamp(30px, 3.2vw, 42px);
+        font-weight: 760;
+        line-height: 1.08;
         text-wrap: balance;
       }
 
       .section-lead {
-        max-width: 760px;
-        margin: 14px 0 30px;
+        max-width: 690px;
+        margin: 12px 0 24px;
         color: var(--muted);
-        font-size: 19px;
-        font-weight: 680;
+        font-size: 17px;
+        font-weight: 620;
       }
 
       .proof {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 14px;
+        gap: 12px;
       }
 
       .proof article {
         border: 1px solid var(--line);
-        border-radius: 20px;
-        background: rgba(255, 255, 255, 0.72);
-        padding: 22px;
+        border-radius: 18px;
+        background: rgba(255, 253, 248, 0.76);
+        padding: 19px;
       }
 
       .proof h3 {
         margin: 0 0 8px;
-        font-size: 18px;
+        font-size: 16px;
+        font-weight: 760;
       }
 
       .proof p {
         margin: 0;
         color: var(--muted);
-        font-weight: 650;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.45;
       }
 
       .privacy {
@@ -460,21 +495,21 @@
         align-items: center;
         gap: 24px;
         border: 1px solid var(--line);
-        border-radius: 26px;
+        border-radius: 22px;
         background: var(--paper);
-        padding: 28px;
+        padding: 24px;
       }
 
       .privacy h2 {
-        font-size: clamp(28px, 4vw, 42px);
+        font-size: clamp(26px, 3vw, 36px);
       }
 
       .privacy p {
         max-width: 660px;
         margin: 10px 0 0;
         color: var(--muted);
-        font-size: 17px;
-        font-weight: 680;
+        font-size: 15px;
+        font-weight: 620;
       }
 
       .footer {
@@ -482,10 +517,10 @@
         align-items: center;
         justify-content: space-between;
         gap: 18px;
-        padding: 26px 0 34px;
+        padding: 22px 0 32px;
         color: var(--muted);
-        font-size: 14px;
-        font-weight: 700;
+        font-size: 13px;
+        font-weight: 620;
       }
 
       .footer a {
@@ -497,6 +532,10 @@
         .hero {
           grid-template-columns: 1fr;
           min-height: 0;
+        }
+
+        .feature-stack {
+          max-width: none;
         }
 
         .phone {
@@ -511,7 +550,7 @@
 
       @media (max-width: 640px) {
         .page {
-          width: min(100% - 28px, 1120px);
+          width: min(100% - 28px, 1180px);
         }
 
         .nav {
@@ -531,9 +570,17 @@
         }
 
         .mark {
-          width: 78px;
-          height: 78px;
-          margin-bottom: 20px;
+          width: 64px;
+          height: 64px;
+          margin-bottom: 18px;
+        }
+
+        h1 {
+          font-size: clamp(38px, 11vw, 48px);
+        }
+
+        .lead {
+          font-size: 17px;
         }
 
         .actions {
@@ -545,27 +592,33 @@
         }
 
         .feature {
-          grid-template-columns: 36px 1fr;
-          padding: 12px 14px;
+          grid-template-columns: 26px 1fr;
+          min-height: 0;
+          padding: 13px 14px;
         }
 
         .feature strong {
-          font-size: 16px;
+          font-size: 15px;
+        }
+
+        .feature-stack {
+          grid-template-columns: 1fr;
+          margin-top: 28px;
         }
 
         .phone {
           border-radius: 24px;
-          padding: 14px;
+          padding: 12px;
         }
 
         .panel {
           min-height: 0;
-          border-radius: 20px;
-          padding: 14px;
+          border-radius: 19px;
+          padding: 13px;
         }
 
         .panel h2 {
-          font-size: 24px;
+          font-size: 22px;
         }
 
         .download-card {
@@ -578,6 +631,7 @@
 
         .setting-row {
           grid-template-columns: 1fr;
+          gap: 9px;
         }
 
         .privacy {
@@ -607,9 +661,10 @@
       <section class="page hero">
         <div class="hero-copy">
           <img class="mark" src="/assets/icon.png" alt="" />
-          <h1>Save ChatGPT read-aloud audio.</h1>
+          <div class="eyebrow">Chrome side panel extension</div>
+          <h1>Download ChatGPT read-aloud audio.</h1>
           <p class="lead">
-            ChatGPT Audio Downloader captures the audio stream in your browser and saves it locally with a compact side panel.
+            Capture the read-aloud stream on ChatGPT, save it locally, and keep recent downloads in a compact browser side panel.
           </p>
           <div class="actions">
             <a class="button primary" href="https://chromewebstore.google.com/detail/gpebochgjinmejpnejnoobgmoadaapmmo">
@@ -626,7 +681,7 @@
               </svg>
               <div>
                 <strong>One-click download</strong>
-                <span>Capture ChatGPT read-aloud audio when it plays.</span>
+                <span>Save the latest read-aloud stream when it appears.</span>
               </div>
             </div>
             <div class="feature">
@@ -639,7 +694,7 @@
               </svg>
               <div>
                 <strong>Local history</strong>
-                <span>Recent downloads stay in your browser.</span>
+                <span>Recent files stay in Chrome extension storage.</span>
               </div>
             </div>
             <div class="feature">
@@ -701,8 +756,8 @@
             </div>
 
             <div class="ready-card">
-              <strong>Ready for Chrome side panel</strong>
-              <span>Bilingual interface, local records, compact controls.</span>
+              <strong>Built for the Chrome side panel</strong>
+              <span>Local records, compact controls, bilingual interface.</span>
             </div>
           </div>
         </div>
@@ -711,7 +766,7 @@
       <section class="page section">
         <h2>Focused on one job.</h2>
         <p class="section-lead">
-          The extension exists to capture ChatGPT read-aloud audio and save it from your browser. No accounts, no cloud sync, no analytics pipeline.
+          A narrow extension for one workflow: capture ChatGPT read-aloud audio and download it from your browser.
         </p>
         <div class="proof">
           <article>
@@ -720,7 +775,7 @@
           </article>
           <article>
             <h3>Stores data locally</h3>
-            <p>Settings and download history use Chrome extension storage in your browser.</p>
+            <p>Settings and download history stay in Chrome extension storage.</p>
           </article>
           <article>
             <h3>No remote code</h3>
