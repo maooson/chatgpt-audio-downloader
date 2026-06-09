@@ -1,0 +1,40 @@
+{
+  "name": "chatgpt-audio-downloader",
+  "displayName": "ChatGPT Audio Downloader",
+  "version": "1.1.0",
+  "description": "Download ChatGPT read-aloud audio from chatgpt.com conversations.",
+  "author": "inf",
+  "scripts": {
+    "dev": "plasmo dev",
+    "build": "plasmo build",
+    "package": "plasmo package"
+  },
+  "dependencies": {
+    "lucide-react": "^1.17.0",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.0.258",
+    "@types/node": "20.11.5",
+    "@types/react": "18.2.48",
+    "@types/react-dom": "18.2.18",
+    "plasmo": "0.90.5",
+    "typescript": "5.3.3"
+  },
+  "manifest": {
+    "permissions": [
+      "downloads",
+      "sidePanel",
+      "storage"
+    ],
+    "host_permissions": [
+      "https://chatgpt.com/*",
+      "https://chat.openai.com/*"
+    ],
+    "side_panel": {
+      "default_path": "sidepanel.html"
+    },
+    "action": {}
+  }
+}

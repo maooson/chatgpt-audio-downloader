@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ChatGPT Audio Downloader</title>
+    <meta
+      name="description"
+      content="Capture and download ChatGPT read-aloud audio from your browser with local history, format options, themes, and bilingual controls."
+    />
+    <meta property="og:title" content="ChatGPT Audio Downloader" />
+    <meta
+      property="og:description"
+      content="A focused Chrome extension for saving ChatGPT read-aloud audio locally."
+    />
+    <meta property="og:image" content="/assets/screenshot.jpg" />
+    <meta name="theme-color" content="#f5f9fc" />
+    <link rel="icon" href="/assets/icon.png" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6fafc;
+        --paper: #ffffff;
+        --panel: #eef5f8;
+        --panel-strong: #e6f0f5;
+        --ink: #263247;
+        --muted: #718096;
+        --soft: #97a7bd;
+        --line: #d9e7f0;
+        --line-strong: #c8dbe8;
+        --accent: #6155f5;
+        --accent-2: #4ab6a6;
+        --accent-dark: #4739df;
+        --radius: 24px;
+        --shadow: 0 24px 80px rgba(60, 76, 105, 0.14);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        background:
+          radial-gradient(circle at 88% 2%, rgba(222, 235, 242, 0.95) 0 23vw, transparent 23.2vw),
+          radial-gradient(circle at 8% 70%, rgba(226, 238, 245, 0.9) 0 22vw, transparent 22.2vw),
+          var(--bg);
+        color: var(--ink);
+        font-family:
+          ui-sans-serif,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          "PingFang SC",
+          "Microsoft YaHei",
+          sans-serif;
+        line-height: 1.5;
+        letter-spacing: 0;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+      }
+
+      .page {
+        width: min(1120px, calc(100% - 40px));
+        margin: 0 auto;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 22px 0 10px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        min-width: 0;
+        gap: 12px;
+        font-size: 17px;
+        font-weight: 820;
+        text-decoration: none;
+      }
+
+      .brand img {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 760;
+      }
+
+      .nav-links a {
+        text-decoration: none;
+      }
+
+      .nav-links a:hover {
+        color: var(--ink);
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 0.98fr) minmax(360px, 1fr);
+        align-items: center;
+        gap: clamp(32px, 6vw, 76px);
+        min-height: calc(100vh - 74px);
+        padding: clamp(34px, 6vw, 70px) 0 clamp(42px, 6vw, 80px);
+      }
+
+      .hero-copy {
+        min-width: 0;
+      }
+
+      .mark {
+        width: 96px;
+        height: 96px;
+        margin-bottom: 26px;
+        border-radius: 50%;
+        box-shadow: 0 18px 48px rgba(97, 85, 245, 0.24);
+      }
+
+      h1 {
+        max-width: 720px;
+        margin: 0;
+        font-size: clamp(42px, 6vw, 78px);
+        line-height: 0.98;
+        letter-spacing: 0;
+        text-wrap: balance;
+      }
+
+      .lead {
+        max-width: 640px;
+        margin: 24px 0 0;
+        color: var(--muted);
+        font-size: clamp(19px, 2.2vw, 26px);
+        font-weight: 720;
+        line-height: 1.35;
+        text-wrap: pretty;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 34px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        padding: 0 20px;
+        background: var(--paper);
+        color: var(--ink);
+        font-size: 15px;
+        font-weight: 820;
+        text-decoration: none;
+        transition:
+          transform 0.18s ease,
+          border-color 0.18s ease,
+          background 0.18s ease;
+      }
+
+      .button:hover {
+        transform: translateY(-1px);
+        border-color: #b9cfe0;
+      }
+
+      .button.primary {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .feature-stack {
+        display: grid;
+        gap: 14px;
+        max-width: 430px;
+        margin-top: 38px;
+      }
+
+      .feature {
+        display: grid;
+        grid-template-columns: 44px 1fr;
+        align-items: center;
+        gap: 14px;
+        min-height: 70px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.62);
+        padding: 13px 17px;
+      }
+
+      .feature svg {
+        width: 28px;
+        height: 28px;
+        color: var(--accent);
+        stroke-width: 2.3;
+      }
+
+      .feature strong {
+        display: block;
+        font-size: 18px;
+        line-height: 1.2;
+      }
+
+      .feature span {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .phone {
+        position: relative;
+        min-width: 0;
+        border: 1px solid var(--line-strong);
+        border-radius: 34px;
+        background: rgba(255, 255, 255, 0.74);
+        padding: 22px;
+        box-shadow: var(--shadow);
+      }
+
+      .phone::before {
+        position: absolute;
+        inset: 14px;
+        z-index: -1;
+        border-radius: 28px;
+        background: var(--panel);
+        content: "";
+      }
+
+      .panel {
+        min-height: 540px;
+        border: 1px solid var(--line);
+        border-radius: 26px;
+        background: #f7fafc;
+        padding: 22px;
+      }
+
+      .tabs,
+      .segmented {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        border: 1px solid #dde8ef;
+        border-radius: 15px;
+        background: #eaf2f7;
+        padding: 4px;
+      }
+
+      .tab,
+      .segment {
+        min-width: 0;
+        border-radius: 11px;
+        padding: 9px 10px;
+        color: var(--muted);
+        font-weight: 820;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      .tab.active,
+      .segment.active {
+        background: var(--paper);
+        color: var(--ink);
+      }
+
+      .panel h2 {
+        margin: 26px 0 0;
+        font-size: 28px;
+        line-height: 1.05;
+      }
+
+      .panel .sub {
+        margin: 7px 0 22px;
+        color: var(--muted);
+        font-size: 16px;
+        font-weight: 760;
+      }
+
+      .download-card,
+      .settings-card,
+      .ready-card {
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: var(--paper);
+      }
+
+      .download-card {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 14px;
+        padding: 18px;
+      }
+
+      .download-card > div {
+        min-width: 0;
+      }
+
+      .file-title {
+        min-width: 0;
+        overflow: hidden;
+        font-size: 17px;
+        font-weight: 850;
+        line-height: 1.25;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .meta {
+        overflow: hidden;
+        margin-top: 7px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 720;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .open {
+        display: inline-block;
+        margin-top: 8px;
+        color: var(--accent);
+        font-size: 14px;
+        font-weight: 850;
+        text-decoration: none;
+      }
+
+      .badge {
+        align-self: start;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        padding: 6px 11px;
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .settings-card {
+        display: grid;
+        margin-top: 22px;
+        overflow: hidden;
+      }
+
+      .setting-row {
+        display: grid;
+        grid-template-columns: 140px 1fr;
+        align-items: center;
+        gap: 14px;
+        min-height: 76px;
+        padding: 14px 18px;
+      }
+
+      .setting-row + .setting-row {
+        border-top: 1px solid var(--line);
+      }
+
+      .setting-row strong {
+        font-size: 16px;
+      }
+
+      .segmented.three {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .segment {
+        font-size: 13px;
+      }
+
+      .ready-card {
+        margin-top: 22px;
+        padding: 18px;
+        background: var(--panel-strong);
+      }
+
+      .ready-card strong {
+        display: block;
+        font-size: 16px;
+      }
+
+      .ready-card span {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 740;
+      }
+
+      .section {
+        padding: 46px 0 82px;
+      }
+
+      .section h2 {
+        margin: 0;
+        font-size: clamp(32px, 4vw, 48px);
+        line-height: 1.04;
+        text-wrap: balance;
+      }
+
+      .section-lead {
+        max-width: 760px;
+        margin: 14px 0 30px;
+        color: var(--muted);
+        font-size: 19px;
+        font-weight: 680;
+      }
+
+      .proof {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+
+      .proof article {
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.72);
+        padding: 22px;
+      }
+
+      .proof h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+
+      .proof p {
+        margin: 0;
+        color: var(--muted);
+        font-weight: 650;
+      }
+
+      .privacy {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 24px;
+        border: 1px solid var(--line);
+        border-radius: 26px;
+        background: var(--paper);
+        padding: 28px;
+      }
+
+      .privacy h2 {
+        font-size: clamp(28px, 4vw, 42px);
+      }
+
+      .privacy p {
+        max-width: 660px;
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 17px;
+        font-weight: 680;
+      }
+
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 26px 0 34px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .footer a {
+        color: var(--ink);
+        text-decoration: none;
+      }
+
+      @media (max-width: 900px) {
+        .hero {
+          grid-template-columns: 1fr;
+          min-height: 0;
+        }
+
+        .phone {
+          max-width: 560px;
+        }
+
+        .proof,
+        .privacy {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .page {
+          width: min(100% - 28px, 1120px);
+        }
+
+        .nav {
+          align-items: flex-start;
+        }
+
+        .nav-links {
+          gap: 12px;
+          font-size: 13px;
+        }
+
+        .brand span {
+          max-width: 190px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .mark {
+          width: 78px;
+          height: 78px;
+          margin-bottom: 20px;
+        }
+
+        .actions {
+          display: grid;
+        }
+
+        .button {
+          width: 100%;
+        }
+
+        .feature {
+          grid-template-columns: 36px 1fr;
+          padding: 12px 14px;
+        }
+
+        .feature strong {
+          font-size: 16px;
+        }
+
+        .phone {
+          border-radius: 24px;
+          padding: 14px;
+        }
+
+        .panel {
+          min-height: 0;
+          border-radius: 20px;
+          padding: 14px;
+        }
+
+        .panel h2 {
+          font-size: 24px;
+        }
+
+        .download-card {
+          grid-template-columns: 1fr;
+        }
+
+        .badge {
+          justify-self: start;
+        }
+
+        .setting-row {
+          grid-template-columns: 1fr;
+        }
+
+        .privacy {
+          padding: 22px;
+        }
+
+        .footer {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="page nav">
+      <a class="brand" href="/" aria-label="ChatGPT Audio Downloader home">
+        <img src="/assets/icon.png" alt="" />
+        <span>ChatGPT Audio Downloader</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#features">Features</a>
+        <a href="/privacy-policy.html">Privacy</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page hero">
+        <div class="hero-copy">
+          <img class="mark" src="/assets/icon.png" alt="" />
+          <h1>Save ChatGPT read-aloud audio.</h1>
+          <p class="lead">
+            ChatGPT Audio Downloader captures the audio stream in your browser and saves it locally with a compact side panel.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="https://chromewebstore.google.com/detail/gpebochgjinmejpnejnoobgmoadaapmmo">
+              Open Chrome Web Store
+            </a>
+            <a class="button" href="/privacy-policy.html">Read Privacy Policy</a>
+          </div>
+          <div class="feature-stack" id="features">
+            <div class="feature">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 3v12" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M5 21h14" />
+              </svg>
+              <div>
+                <strong>One-click download</strong>
+                <span>Capture ChatGPT read-aloud audio when it plays.</span>
+              </div>
+            </div>
+            <div class="feature">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M4 13v-2" />
+                <path d="M8 17V7" />
+                <path d="M12 21V3" />
+                <path d="M16 17V7" />
+                <path d="M20 13v-2" />
+              </svg>
+              <div>
+                <strong>Local history</strong>
+                <span>Recent downloads stay in your browser.</span>
+              </div>
+            </div>
+            <div class="feature">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M4 21v-7" />
+                <path d="M4 10V3" />
+                <path d="M12 21v-9" />
+                <path d="M12 8V3" />
+                <path d="M20 21v-5" />
+                <path d="M20 12V3" />
+                <path d="M2 14h4" />
+                <path d="M10 8h4" />
+                <path d="M18 16h4" />
+              </svg>
+              <div>
+                <strong>Format, theme, language</strong>
+                <span>MP3, AAC, Opus, bilingual UI, and theme controls.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phone" aria-label="Extension side panel preview">
+          <div class="panel">
+            <div class="tabs">
+              <div class="tab active">Downloads</div>
+              <div class="tab">Settings</div>
+            </div>
+            <h2>Downloaded Audio</h2>
+            <p class="sub">3.4 MB saved in this browser</p>
+
+            <div class="download-card">
+              <div>
+                <div class="file-title">信息杠杆与人生逆袭-2026-06-07_15-31-25.mp3</div>
+                <div class="meta">信息杠杆与人生逆袭</div>
+                <div class="meta">3.4 MB · Jun 7, 23:34</div>
+                <a class="open" href="https://chatgpt.com/" aria-label="Open conversation example">Open conversation</a>
+              </div>
+              <div class="badge">MP3</div>
+            </div>
+
+            <div class="settings-card" aria-label="Settings preview">
+              <div class="setting-row">
+                <strong>Output Format</strong>
+                <div class="segmented three">
+                  <div class="segment active">MP3</div>
+                  <div class="segment">AAC</div>
+                  <div class="segment">Opus</div>
+                </div>
+              </div>
+              <div class="setting-row">
+                <strong>Language</strong>
+                <div class="segmented three">
+                  <div class="segment">System</div>
+                  <div class="segment">EN</div>
+                  <div class="segment active">中文</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ready-card">
+              <strong>Ready for Chrome side panel</strong>
+              <span>Bilingual interface, local records, compact controls.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page section">
+        <h2>Focused on one job.</h2>
+        <p class="section-lead">
+          The extension exists to capture ChatGPT read-aloud audio and save it from your browser. No accounts, no cloud sync, no analytics pipeline.
+        </p>
+        <div class="proof">
+          <article>
+            <h3>Runs on ChatGPT pages</h3>
+            <p>Host permissions are limited to chatgpt.com and chat.openai.com.</p>
+          </article>
+          <article>
+            <h3>Stores data locally</h3>
+            <p>Settings and download history use Chrome extension storage in your browser.</p>
+          </article>
+          <article>
+            <h3>No remote code</h3>
+            <p>Scripts, styles, and assets are packaged with the extension.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="page section">
+        <div class="privacy">
+          <div>
+            <h2>Privacy policy for store review.</h2>
+            <p>
+              The policy explains handled data, local storage, host permissions, and user control in a direct page that Chrome Web Store reviewers can open.
+            </p>
+          </div>
+          <a class="button" href="/privacy-policy.html">Open Privacy Policy</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page footer">
+      <span>© 2026 ChatGPT Audio Downloader</span>
+      <a href="mailto:ottimo.go@gmail.com">ottimo.go@gmail.com</a>
+    </footer>
+  </body>
+</html>

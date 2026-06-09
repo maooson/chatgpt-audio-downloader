@@ -1,0 +1,24 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# build outputs
+build/
+dist/
+out/
+.plasmo/
+.playwright-mcp/
+landing-desktop.png
+landing-mobile.png
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# local files
+.DS_Store
+.env*
+*.pem
+*.tsbuildinfo
