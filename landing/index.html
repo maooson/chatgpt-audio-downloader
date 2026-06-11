@@ -6,7 +6,7 @@
     <title>ChatGPT Audio Downloader</title>
     <meta
       name="description"
-      content="Save ChatGPT read-aloud audio as local files. A Chrome extension for downloading spoken answers from ChatGPT."
+      content="Save ChatGPT read-aloud audio as local files. A small Chrome extension for downloading spoken answers from ChatGPT."
     />
     <meta property="og:title" content="ChatGPT Audio Downloader" />
     <meta
@@ -14,21 +14,26 @@
       content="Save ChatGPT read-aloud audio as local files from a compact Chrome side panel."
     />
     <meta property="og:image" content="/assets/screenshot.jpg" />
-    <meta name="theme-color" content="#f6f8fb" />
+    <meta name="theme-color" content="#f7f8f3" />
     <link rel="icon" href="/assets/icon.png" />
     <style>
       :root {
         color-scheme: light;
-        --bg: #f6f8fb;
-        --paper: #ffffff;
-        --ink: #172033;
-        --muted: #627088;
-        --faint: #8a96a8;
-        --line: #dce5ef;
-        --soft: #eef4f8;
-        --accent: #5948f3;
-        --accent-dark: #4232da;
-        --dark: #111827;
+        --bg: #f7f8f3;
+        --paper: #fffdfa;
+        --paper-strong: #ffffff;
+        --ink: #182033;
+        --muted: #697489;
+        --quiet: #8f98a8;
+        --line: #dde5ec;
+        --line-strong: #cfdbe6;
+        --wash: #edf4f5;
+        --accent: #5c4bf4;
+        --accent-dark: #4635df;
+        --mint: #bfe8d6;
+        --sand: #efe5cf;
+        --warm: #cf8754;
+        --shadow: 0 30px 80px rgba(35, 46, 66, 0.12);
       }
 
       * {
@@ -43,7 +48,10 @@
       body {
         margin: 0;
         overflow-x: hidden;
-        background: var(--bg);
+        background:
+          radial-gradient(circle at 8% 18%, rgba(191, 232, 214, 0.62), transparent 25%),
+          radial-gradient(circle at 92% 8%, rgba(207, 135, 84, 0.12), transparent 28%),
+          linear-gradient(180deg, #f9faf6 0%, var(--bg) 48%, #f1f6f5 100%);
         color: var(--ink);
         font-family:
           ui-sans-serif,
@@ -67,7 +75,7 @@
       }
 
       .shell {
-        width: min(1140px, calc(100% - 48px));
+        width: min(1120px, calc(100% - 48px));
         margin: 0 auto;
       }
 
@@ -75,17 +83,18 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 20px;
         min-height: 72px;
+        gap: 18px;
       }
 
       .brand {
         display: inline-flex;
         align-items: center;
-        gap: 11px;
+        gap: 10px;
         min-width: 0;
+        color: var(--ink);
         font-size: 15px;
-        font-weight: 800;
+        font-weight: 780;
         text-decoration: none;
       }
 
@@ -95,66 +104,115 @@
         border-radius: 50%;
       }
 
-      .nav-links {
+      .nav-actions {
         display: flex;
         align-items: center;
-        gap: 24px;
-        color: var(--muted);
-        font-size: 13px;
-        font-weight: 700;
+        gap: 10px;
       }
 
-      .nav-links a {
+      .nav-link {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 720;
         text-decoration: none;
       }
 
-      .nav-links a:hover {
+      .nav-link:hover {
         color: var(--ink);
+      }
+
+      .lang-toggle {
+        display: inline-grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 3px;
+        background: rgba(255, 255, 255, 0.68);
+      }
+
+      .lang-toggle button {
+        min-width: 36px;
+        border: 0;
+        border-radius: 999px;
+        padding: 6px 9px;
+        background: transparent;
+        color: var(--quiet);
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 760;
+      }
+
+      html[lang="en"] .lang-toggle [data-set-lang="en"],
+      html[lang="zh"] .lang-toggle [data-set-lang="zh"] {
+        background: var(--ink);
+        color: #fffdfa;
+      }
+
+      html[lang="en"] [data-lang="zh"],
+      html[lang="zh"] [data-lang="en"] {
+        display: none !important;
+      }
+
+      html[lang="en"] [data-lang="en"],
+      html[lang="zh"] [data-lang="zh"] {
+        display: inline;
       }
 
       .hero {
         display: grid;
-        grid-template-columns: minmax(0, 0.86fr) minmax(430px, 1fr);
+        grid-template-columns: minmax(0, 0.84fr) minmax(420px, 1fr);
         align-items: center;
-        gap: clamp(44px, 8vw, 108px);
+        gap: clamp(42px, 7vw, 96px);
         min-height: calc(100svh - 72px);
-        padding: clamp(40px, 6vw, 76px) 0 clamp(64px, 8vw, 96px);
+        padding: clamp(44px, 7vw, 86px) 0 clamp(62px, 9vw, 108px);
       }
 
-      .label {
-        margin: 0 0 18px;
-        color: var(--accent);
-        font-size: 12px;
-        font-weight: 900;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+      .mark {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 26px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 760;
+      }
+
+      .mark::before {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--warm);
+        content: "";
       }
 
       h1 {
-        max-width: 620px;
+        max-width: 650px;
         margin: 0;
-        font-size: clamp(46px, 6.2vw, 78px);
-        font-weight: 850;
-        line-height: 0.98;
-        letter-spacing: 0;
+        font-size: clamp(50px, 7.2vw, 92px);
+        font-weight: 860;
+        line-height: 0.95;
+        letter-spacing: -0.01em;
         text-wrap: balance;
       }
 
       .lead {
-        max-width: 560px;
+        max-width: 470px;
         margin: 24px 0 0;
         color: var(--muted);
         font-size: clamp(18px, 1.8vw, 21px);
-        font-weight: 610;
-        line-height: 1.55;
+        font-weight: 640;
+        line-height: 1.5;
         text-wrap: pretty;
       }
 
       .actions {
         display: flex;
         flex-wrap: wrap;
+        align-items: center;
         gap: 12px;
-        margin-top: 30px;
+        margin-top: 32px;
       }
 
       .button {
@@ -162,13 +220,13 @@
         align-items: center;
         justify-content: center;
         min-height: 46px;
-        border: 1px solid var(--line);
+        border: 1px solid var(--line-strong);
         border-radius: 999px;
-        padding: 0 20px;
-        background: var(--paper);
+        padding: 0 21px;
+        background: rgba(255, 255, 255, 0.72);
         color: var(--ink);
         font-size: 14px;
-        font-weight: 780;
+        font-weight: 790;
         text-decoration: none;
         transition:
           transform 160ms ease,
@@ -178,7 +236,7 @@
 
       .button:hover {
         transform: translateY(-1px);
-        border-color: #bdc9d8;
+        border-color: #b9c8d6;
       }
 
       .button.primary {
@@ -191,255 +249,340 @@
         background: var(--accent-dark);
       }
 
-      .under-note {
-        margin: 14px 0 0;
-        color: var(--faint);
-        font-size: 13px;
-        font-weight: 650;
-      }
-
-      .preview {
-        position: relative;
-        isolation: isolate;
-      }
-
-      .preview::before {
-        position: absolute;
-        inset: -8% -11% 7% 12%;
-        z-index: -1;
-        border-radius: 42px;
-        background:
-          radial-gradient(circle at 18% 22%, rgba(89, 72, 243, 0.12), transparent 32%),
-          linear-gradient(145deg, #e9f1f7, #f8fbfd);
-        content: "";
-      }
-
-      .preview img {
-        width: 100%;
-        border: 1px solid var(--line);
-        border-radius: 28px;
-        background: var(--paper);
-        box-shadow: 0 28px 90px rgba(23, 32, 51, 0.12);
-      }
-
-      .section {
-        padding: clamp(70px, 9vw, 118px) 0 0;
-      }
-
-      .section-head {
-        max-width: 690px;
-      }
-
-      .section h2 {
-        margin: 0;
-        font-size: clamp(32px, 4vw, 52px);
-        font-weight: 840;
-        line-height: 1.05;
-        text-wrap: balance;
-      }
-
-      .section-copy {
-        margin: 16px 0 0;
-        color: var(--muted);
-        font-size: 17px;
-        font-weight: 600;
-        line-height: 1.65;
-      }
-
-      .flow {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0;
-        margin-top: 42px;
-        border-top: 1px solid var(--line);
-        border-bottom: 1px solid var(--line);
-      }
-
-      .flow-step {
-        padding: 30px 28px 32px 0;
-      }
-
-      .flow-step + .flow-step {
-        border-left: 1px solid var(--line);
-        padding-left: 28px;
-      }
-
-      .num {
-        color: var(--accent);
-        font-size: 13px;
-        font-weight: 900;
-      }
-
-      .flow-step h3 {
-        margin: 16px 0 0;
-        font-size: 22px;
-        line-height: 1.18;
-      }
-
-      .flow-step p {
-        margin: 10px 0 0;
-        color: var(--muted);
-        font-size: 15px;
-        font-weight: 600;
-        line-height: 1.55;
-      }
-
-      .use-cases {
-        display: grid;
-        grid-template-columns: 0.82fr 1fr;
-        gap: clamp(38px, 7vw, 92px);
-        align-items: start;
-      }
-
-      .plain-list {
-        display: grid;
-        gap: 0;
-        margin: 8px 0 0;
-        border-top: 1px solid var(--line);
-      }
-
-      .plain-item {
-        display: grid;
-        grid-template-columns: 160px 1fr;
-        gap: 22px;
-        padding: 22px 0;
-        border-bottom: 1px solid var(--line);
-      }
-
-      .plain-item strong {
-        font-size: 15px;
-      }
-
-      .plain-item span {
-        color: var(--muted);
-        font-size: 15px;
-        font-weight: 600;
-        line-height: 1.55;
-      }
-
-      .trust {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 18px;
-      }
-
-      .trust-item {
-        border-top: 2px solid var(--accent);
-        padding-top: 18px;
-      }
-
-      .trust-item h3 {
-        margin: 0;
-        font-size: 17px;
-      }
-
-      .trust-item p {
-        margin: 9px 0 0;
-        color: var(--muted);
-        font-size: 14px;
-        font-weight: 600;
-        line-height: 1.55;
-      }
-
-      .faq {
-        max-width: 760px;
-      }
-
-      .faq-list {
-        margin-top: 28px;
-        border-top: 1px solid var(--line);
-      }
-
-      details {
-        border-bottom: 1px solid var(--line);
-        padding: 18px 0;
-      }
-
-      summary {
+      .proof {
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 20px;
-        cursor: pointer;
-        font-size: 16px;
-        font-weight: 820;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 22px 0 0;
+        padding: 0;
         list-style: none;
       }
 
-      summary::-webkit-details-marker {
-        display: none;
-      }
-
-      summary::after {
-        color: var(--accent);
-        content: "+";
-        font-size: 18px;
-        font-weight: 900;
-      }
-
-      details[open] summary::after {
-        content: "−";
-      }
-
-      details p {
-        max-width: 650px;
-        margin: 10px 0 0;
+      .proof li {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 7px 11px;
+        background: rgba(255, 255, 255, 0.48);
         color: var(--muted);
-        font-size: 15px;
-        font-weight: 600;
-        line-height: 1.6;
+        font-size: 12px;
+        font-weight: 760;
       }
 
-      .final {
-        margin-top: clamp(72px, 9vw, 118px);
-        background: var(--dark);
-        color: #fff;
+      .audio-stage {
+        position: relative;
+        min-height: 520px;
+        border: 1px solid var(--line-strong);
+        border-radius: 36px;
+        background:
+          linear-gradient(130deg, rgba(255, 253, 250, 0.98), rgba(242, 247, 248, 0.92)),
+          var(--paper);
+        box-shadow: var(--shadow);
+        overflow: hidden;
       }
 
-      .final-inner {
+      .audio-stage::before {
+        position: absolute;
+        inset: 42% auto auto -12%;
+        width: 56%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: rgba(191, 232, 214, 0.42);
+        content: "";
+      }
+
+      .audio-stage::after {
+        position: absolute;
+        inset: -18% -18% auto auto;
+        width: 64%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: rgba(221, 232, 238, 0.72);
+        content: "";
+      }
+
+      .stage-inner {
+        position: relative;
+        z-index: 1;
         display: grid;
-        grid-template-columns: 1fr auto;
+        grid-template-columns: 1fr 0.9fr;
         align-items: center;
-        gap: 30px;
-        width: min(1140px, calc(100% - 48px));
-        margin: 0 auto;
-        padding: clamp(50px, 7vw, 74px) 0;
+        gap: 22px;
+        height: 100%;
+        min-height: 520px;
+        padding: clamp(28px, 5vw, 54px);
       }
 
-      .final h2 {
+      .chat-card,
+      .file-card {
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.78);
+        backdrop-filter: blur(10px);
+      }
+
+      .chat-card {
+        align-self: start;
+        padding: 24px;
+      }
+
+      .chat-dot {
+        display: inline-grid;
+        place-items: center;
+        width: 50px;
+        height: 50px;
+        border-radius: 18px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 21px;
+        font-weight: 850;
+      }
+
+      .chat-line {
+        height: 12px;
+        margin-top: 22px;
+        border-radius: 999px;
+        background: #d8e1ea;
+      }
+
+      .chat-line.short {
+        width: 72%;
+      }
+
+      .play-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 22px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 10px 13px;
+        background: #fffdfa;
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .play-icon {
+        width: 0;
+        height: 0;
+        border-top: 7px solid transparent;
+        border-bottom: 7px solid transparent;
+        border-left: 11px solid var(--accent);
+      }
+
+      .wave-path {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 80px;
+      }
+
+      .wave-path span {
+        width: 7px;
+        border-radius: 999px;
+        background: var(--accent);
+      }
+
+      .wave-path span:nth-child(1),
+      .wave-path span:nth-child(5) {
+        height: 28px;
+        opacity: 0.58;
+      }
+
+      .wave-path span:nth-child(2),
+      .wave-path span:nth-child(4) {
+        height: 48px;
+        opacity: 0.78;
+      }
+
+      .wave-path span:nth-child(3) {
+        height: 68px;
+      }
+
+      .file-card {
+        align-self: end;
+        padding: 22px;
+      }
+
+      .file-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .file-name {
+        min-width: 0;
+        color: var(--ink);
+        font-size: 17px;
+        font-weight: 830;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .file-type {
+        flex: 0 0 auto;
+        border-radius: 999px;
+        padding: 7px 10px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 840;
+      }
+
+      .download-line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 18px;
+        color: var(--accent);
+        font-size: 14px;
+        font-weight: 830;
+      }
+
+      .down-arrow {
+        position: relative;
+        width: 18px;
+        height: 18px;
+      }
+
+      .down-arrow::before {
+        position: absolute;
+        inset: 1px auto auto 7px;
+        width: 4px;
+        height: 12px;
+        border-radius: 999px;
+        background: currentColor;
+        content: "";
+      }
+
+      .down-arrow::after {
+        position: absolute;
+        left: 3px;
+        bottom: 1px;
+        width: 10px;
+        height: 10px;
+        border-right: 4px solid currentColor;
+        border-bottom: 4px solid currentColor;
+        transform: rotate(45deg);
+        content: "";
+      }
+
+      .mini-shot {
+        position: absolute;
+        right: 34px;
+        bottom: 34px;
+        width: min(42%, 250px);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: 0 18px 44px rgba(35, 46, 66, 0.1);
+      }
+
+      .section {
+        padding: clamp(70px, 9vw, 112px) 0 0;
+      }
+
+      .section-kicker {
+        margin: 0 0 16px;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .section h2 {
+        max-width: 760px;
         margin: 0;
-        font-size: clamp(32px, 4vw, 52px);
-        line-height: 1.06;
+        font-size: clamp(34px, 4.5vw, 60px);
+        font-weight: 850;
+        line-height: 1;
+        letter-spacing: -0.01em;
         text-wrap: balance;
       }
 
-      .final p {
-        max-width: 620px;
-        margin: 14px 0 0;
-        color: #c4ccda;
-        font-size: 16px;
-        font-weight: 600;
-        line-height: 1.6;
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        margin-top: 36px;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
       }
 
-      .final .button {
-        border-color: #fff;
-        background: #fff;
+      .step {
+        min-height: 168px;
+        padding: 28px 26px 30px 0;
+      }
+
+      .step + .step {
+        border-left: 1px solid var(--line);
+        padding-left: 26px;
+      }
+
+      .step small {
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 900;
+      }
+
+      .step h3 {
+        margin: 18px 0 0;
+        font-size: 24px;
+        line-height: 1.1;
+      }
+
+      .step p {
+        max-width: 280px;
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+        font-weight: 620;
+        line-height: 1.5;
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: 0.8fr 1fr;
+        align-items: start;
+        gap: clamp(38px, 7vw, 86px);
+      }
+
+      .compact-list {
+        border-top: 1px solid var(--line);
+      }
+
+      .compact-row {
+        display: grid;
+        grid-template-columns: 140px 1fr;
+        gap: 24px;
+        border-bottom: 1px solid var(--line);
+        padding: 22px 0;
+      }
+
+      .compact-row strong {
+        font-size: 16px;
+      }
+
+      .compact-row span {
+        color: var(--muted);
+        font-size: 15px;
+        font-weight: 620;
       }
 
       footer {
-        background: var(--dark);
-        color: #96a1b2;
+        margin-top: clamp(72px, 10vw, 128px);
+        padding: 26px 0 34px;
+        color: var(--quiet);
       }
 
       .footer-inner {
         display: flex;
         justify-content: space-between;
-        gap: 22px;
-        width: min(1140px, calc(100% - 48px));
-        margin: 0 auto;
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
-        padding: 24px 0 32px;
+        gap: 20px;
+        border-top: 1px solid var(--line);
+        padding-top: 22px;
         font-size: 13px;
         font-weight: 650;
       }
@@ -451,14 +594,23 @@
       }
 
       .footer-links a {
-        color: #d9e1eb;
+        color: var(--muted);
         text-decoration: none;
       }
 
-      @media (max-width: 900px) {
+      html[lang="en"] [data-lang="zh"],
+      html[lang="zh"] [data-lang="en"] {
+        display: none !important;
+      }
+
+      html[lang="en"] [data-lang="en"],
+      html[lang="zh"] [data-lang="zh"] {
+        display: inline !important;
+      }
+
+      @media (max-width: 940px) {
         .hero,
-        .use-cases,
-        .final-inner {
+        .split {
           grid-template-columns: 1fr;
         }
 
@@ -466,35 +618,36 @@
           min-height: 0;
         }
 
-        .preview {
-          max-width: 640px;
+        .audio-stage {
+          min-height: 480px;
         }
 
-        .flow,
-        .trust {
+        .stage-inner {
+          min-height: 480px;
+        }
+
+        .steps {
           grid-template-columns: 1fr;
         }
 
-        .flow-step,
-        .flow-step + .flow-step {
+        .step,
+        .step + .step {
           border-left: 0;
           padding: 24px 0;
         }
 
-        .flow-step + .flow-step {
+        .step + .step {
           border-top: 1px solid var(--line);
         }
       }
 
       @media (max-width: 640px) {
-        .shell,
-        .final-inner,
-        .footer-inner {
-          width: min(100% - 32px, 1140px);
+        .shell {
+          width: min(100% - 32px, 1120px);
         }
 
         .nav {
-          min-height: 64px;
+          min-height: 66px;
         }
 
         .brand span {
@@ -504,37 +657,50 @@
           white-space: nowrap;
         }
 
-        .nav-links {
-          gap: 13px;
-          font-size: 12px;
-        }
-
-        .nav-links a:first-child {
+        .nav-link {
           display: none;
         }
 
         .hero {
+          gap: 34px;
           padding: 34px 0 58px;
         }
 
         h1 {
-          font-size: clamp(38px, 11.8vw, 52px);
+          font-size: clamp(44px, 14vw, 58px);
         }
 
         .actions,
-        .button {
+        .button.primary {
           width: 100%;
         }
 
-        .preview img {
-          border-radius: 20px;
+        .audio-stage {
+          min-height: 520px;
+          border-radius: 28px;
         }
 
-        .hero {
-          gap: 32px;
+        .stage-inner {
+          grid-template-columns: 1fr;
+          min-height: 520px;
+          padding: 24px;
         }
 
-        .plain-item {
+        .chat-card,
+        .file-card {
+          align-self: auto;
+        }
+
+        .wave-path {
+          min-height: 64px;
+          transform: rotate(90deg);
+        }
+
+        .mini-shot {
+          display: none;
+        }
+
+        .compact-row {
           grid-template-columns: 1fr;
           gap: 6px;
         }
@@ -551,148 +717,231 @@
         <img src="/assets/icon.png" alt="" />
         <span>ChatGPT Audio Downloader</span>
       </a>
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#workflow">How it works</a>
-        <a href="/privacy-policy.html">Privacy</a>
-        <a href="https://chromewebstore.google.com/detail/chatgpt-audio-downloader/gpebochgjnmejpnejnoobgmoadaapmmo">Store</a>
-      </nav>
+      <div class="nav-actions">
+        <a class="nav-link" href="/privacy-policy.html">
+          <span data-lang="en">Privacy</span>
+          <span data-lang="zh">隐私</span>
+        </a>
+        <div class="lang-toggle" aria-label="Language">
+          <button type="button" data-set-lang="en">EN</button>
+          <button type="button" data-set-lang="zh">中</button>
+        </div>
+      </div>
     </header>
 
     <main>
       <section class="shell hero">
         <div>
-          <p class="label">Chrome extension for ChatGPT read-aloud</p>
-          <h1>Download the audio ChatGPT reads aloud.</h1>
+          <div class="mark">
+            <span data-lang="en">Chrome extension for ChatGPT</span>
+            <span data-lang="zh">适用于 ChatGPT 的 Chrome 插件</span>
+          </div>
+          <h1>
+            <span data-lang="en">Save read-aloud as audio.</span>
+            <span data-lang="zh">把朗读保存成音频。</span>
+          </h1>
           <p class="lead">
-            When you use ChatGPT's read-aloud feature, this extension detects the audio stream and gives you a clean download button. Save the answer as a local audio file, then find it again from the side panel.
+            <span data-lang="en">Play ChatGPT read-aloud. When the audio appears, download it.</span>
+            <span data-lang="zh">播放 ChatGPT 朗读，音频出现后，一键下载。</span>
           </p>
           <div class="actions">
             <a class="button primary" href="https://chromewebstore.google.com/detail/chatgpt-audio-downloader/gpebochgjnmejpnejnoobgmoadaapmmo">
-              Add to Chrome
+              <span data-lang="en">Add to Chrome</span>
+              <span data-lang="zh">添加到 Chrome</span>
             </a>
-            <a class="button" href="#workflow">See the flow</a>
+            <a class="button" href="#flow">
+              <span data-lang="en">How it works</span>
+              <span data-lang="zh">查看流程</span>
+            </a>
           </div>
-          <p class="under-note">No account required. Works on ChatGPT pages. Audio stays in your browser until you download it.</p>
+          <ul class="proof" aria-label="Product notes">
+            <li>
+              <span data-lang="en">Local files</span>
+              <span data-lang="zh">本地文件</span>
+            </li>
+            <li>
+              <span data-lang="en">Side panel history</span>
+              <span data-lang="zh">侧边栏记录</span>
+            </li>
+            <li>
+              <span data-lang="en">No account</span>
+              <span data-lang="zh">无需账号</span>
+            </li>
+          </ul>
         </div>
-        <div class="preview" aria-label="Extension screenshot">
-          <img src="/assets/screenshot.jpg" alt="ChatGPT Audio Downloader side panel showing downloaded audio and settings" />
+
+        <div class="audio-stage" aria-label="ChatGPT audio capture illustration">
+          <div class="stage-inner">
+            <div class="chat-card">
+              <div class="chat-dot">G</div>
+              <div class="chat-line"></div>
+              <div class="chat-line short"></div>
+              <div class="play-pill">
+                <span class="play-icon" aria-hidden="true"></span>
+                <span data-lang="en">Read aloud</span>
+                <span data-lang="zh">朗读</span>
+              </div>
+            </div>
+
+            <div class="wave-path" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+
+            <div class="file-card">
+              <div class="file-top">
+                <div class="file-name">
+                  <span data-lang="en">chatgpt-answer.mp3</span>
+                  <span data-lang="zh">chatgpt-回答.mp3</span>
+                </div>
+                <span class="file-type">MP3</span>
+              </div>
+              <div class="download-line">
+                <span class="down-arrow" aria-hidden="true"></span>
+                <span data-lang="en">Download audio</span>
+                <span data-lang="zh">下载音频</span>
+              </div>
+            </div>
+          </div>
+          <img class="mini-shot" src="/assets/screenshot.jpg" alt="Side panel screenshot" />
         </div>
       </section>
 
-      <section class="shell section" id="workflow">
-        <div class="section-head">
-          <p class="label">How it works</p>
-          <h2>Use the same ChatGPT workflow. Add one download step.</h2>
-          <p class="section-copy">
-            The extension does not generate speech. It waits for ChatGPT's own read-aloud audio, then helps you save that playback.
-          </p>
-        </div>
-        <div class="flow">
-          <article class="flow-step">
-            <span class="num">01</span>
-            <h3>Play read-aloud</h3>
-            <p>Open any ChatGPT response and start the built-in read-aloud playback.</p>
+      <section class="shell section" id="flow">
+        <p class="section-kicker">
+          <span data-lang="en">The flow</span>
+          <span data-lang="zh">使用流程</span>
+        </p>
+        <h2>
+          <span data-lang="en">Same ChatGPT. One extra button.</span>
+          <span data-lang="zh">还是原来的 ChatGPT，多一个下载按钮。</span>
+        </h2>
+        <div class="steps">
+          <article class="step">
+            <small>01</small>
+            <h3>
+              <span data-lang="en">Play</span>
+              <span data-lang="zh">播放</span>
+            </h3>
+            <p>
+              <span data-lang="en">Start ChatGPT read-aloud.</span>
+              <span data-lang="zh">启动 ChatGPT 的朗读。</span>
+            </p>
           </article>
-          <article class="flow-step">
-            <span class="num">02</span>
-            <h3>Wait for capture</h3>
-            <p>The floating button appears after the extension detects the audio stream.</p>
+          <article class="step">
+            <small>02</small>
+            <h3>
+              <span data-lang="en">Capture</span>
+              <span data-lang="zh">捕获</span>
+            </h3>
+            <p>
+              <span data-lang="en">The extension detects the audio stream.</span>
+              <span data-lang="zh">插件识别正在播放的音频流。</span>
+            </p>
           </article>
-          <article class="flow-step">
-            <span class="num">03</span>
-            <h3>Download the file</h3>
-            <p>Save the audio locally and keep a recent record in the Chrome side panel.</p>
+          <article class="step">
+            <small>03</small>
+            <h3>
+              <span data-lang="en">Download</span>
+              <span data-lang="zh">下载</span>
+            </h3>
+            <p>
+              <span data-lang="en">Save it as MP3, AAC, or Opus.</span>
+              <span data-lang="zh">保存为 MP3、AAC 或 Opus。</span>
+            </p>
           </article>
         </div>
       </section>
 
-      <section class="shell section use-cases">
+      <section class="shell section split">
         <div>
-          <p class="label">What it is for</p>
-          <h2>For answers you want to hear again.</h2>
+          <p class="section-kicker">
+            <span data-lang="en">For</span>
+            <span data-lang="zh">适合</span>
+          </p>
+          <h2>
+            <span data-lang="en">Answers worth replaying.</span>
+            <span data-lang="zh">值得反复听的回答。</span>
+          </h2>
         </div>
-        <div class="plain-list">
-          <div class="plain-item">
-            <strong>Language study</strong>
-            <span>Save pronunciation examples, translated explanations, and practice responses.</span>
+        <div class="compact-list">
+          <div class="compact-row">
+            <strong>
+              <span data-lang="en">Language</span>
+              <span data-lang="zh">语言学习</span>
+            </strong>
+            <span>
+              <span data-lang="en">Keep pronunciation and examples.</span>
+              <span data-lang="zh">保存发音、例句和解释。</span>
+            </span>
           </div>
-          <div class="plain-item">
-            <strong>Research notes</strong>
-            <span>Keep long explanations as audio files for later review during a walk or commute.</span>
+          <div class="compact-row">
+            <strong>
+              <span data-lang="en">Research</span>
+              <span data-lang="zh">资料复习</span>
+            </strong>
+            <span>
+              <span data-lang="en">Listen again away from the screen.</span>
+              <span data-lang="zh">离开屏幕也能回听内容。</span>
+            </span>
           </div>
-          <div class="plain-item">
-            <strong>Reusable drafts</strong>
-            <span>Download spoken interview prep, scripts, prompts, or answer outlines you want to revisit.</span>
+          <div class="compact-row">
+            <strong>
+              <span data-lang="en">Drafts</span>
+              <span data-lang="zh">草稿内容</span>
+            </strong>
+            <span>
+              <span data-lang="en">Save spoken scripts and outlines.</span>
+              <span data-lang="zh">保存脚本、提纲和口播草稿。</span>
+            </span>
           </div>
-        </div>
-      </section>
-
-      <section class="shell section">
-        <div class="section-head">
-          <p class="label">Trust by restraint</p>
-          <h2>A small tool with a small surface area.</h2>
-        </div>
-        <div class="trust">
-          <div class="trust-item">
-            <h3>Local history</h3>
-            <p>Recent downloads and settings are stored in Chrome extension storage.</p>
-          </div>
-          <div class="trust-item">
-            <h3>Limited pages</h3>
-            <p>Host access is scoped to ChatGPT domains where read-aloud audio is available.</p>
-          </div>
-          <div class="trust-item">
-            <h3>No remote code</h3>
-            <p>The extension package includes its scripts, styles, and assets.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="shell section faq">
-        <p class="label">Questions</p>
-        <h2>Clear before install.</h2>
-        <div class="faq-list">
-          <details open>
-            <summary>Does it convert text to speech?</summary>
-            <p>No. It downloads audio from ChatGPT's existing read-aloud playback. You still start playback inside ChatGPT.</p>
-          </details>
-          <details>
-            <summary>Does it upload audio or conversations?</summary>
-            <p>No. The extension does not send your ChatGPT conversations, captured audio, history, or settings to an external server.</p>
-          </details>
-          <details>
-            <summary>Where do downloaded files go?</summary>
-            <p>They use Chrome's normal download flow. The side panel keeps a recent local history with file details and conversation links.</p>
-          </details>
-          <details>
-            <summary>Can I change format or language?</summary>
-            <p>Yes. The side panel includes output format, language, and theme settings.</p>
-          </details>
         </div>
       </section>
 
-      <section class="final">
-        <div class="final-inner">
-          <div>
-            <h2>Save the next answer ChatGPT reads aloud.</h2>
-            <p>Install the extension, play read-aloud on ChatGPT, then download the captured audio when the button appears.</p>
-          </div>
-          <a class="button" href="https://chromewebstore.google.com/detail/chatgpt-audio-downloader/gpebochgjnmejpnejnoobgmoadaapmmo">
-            Add to Chrome
-          </a>
-        </div>
-      </section>
     </main>
 
     <footer>
-      <div class="footer-inner">
+      <div class="shell footer-inner">
         <span>© 2026 ChatGPT Audio Downloader</span>
         <div class="footer-links">
-          <a href="/privacy-policy.html">Privacy Policy</a>
-          <a href="mailto:ottimo.go@gmail.com">Contact</a>
-          <a href="https://chromewebstore.google.com/detail/chatgpt-audio-downloader/gpebochgjnmejpnejnoobgmoadaapmmo">Chrome Web Store</a>
+          <a href="/privacy-policy.html">
+            <span data-lang="en">Privacy Policy</span>
+            <span data-lang="zh">隐私政策</span>
+          </a>
+          <a href="mailto:ottimo.go@gmail.com">
+            <span data-lang="en">Contact</span>
+            <span data-lang="zh">联系</span>
+          </a>
+          <a href="https://chromewebstore.google.com/detail/chatgpt-audio-downloader/gpebochgjnmejpnejnoobgmoadaapmmo">
+            <span data-lang="en">Chrome Web Store</span>
+            <span data-lang="zh">Chrome 应用商店</span>
+          </a>
         </div>
       </div>
     </footer>
+
+    <script>
+      const root = document.documentElement;
+      const savedLanguage = localStorage.getItem("cad-language");
+      const browserLanguage = navigator.language && navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
+      const initialLanguage = savedLanguage || browserLanguage;
+
+      function setLanguage(language) {
+        root.lang = language;
+        localStorage.setItem("cad-language", language);
+        document.querySelectorAll("[data-set-lang]").forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.setLang === language));
+        });
+      }
+
+      document.querySelectorAll("[data-set-lang]").forEach((button) => {
+        button.addEventListener("click", () => setLanguage(button.dataset.setLang));
+      });
+
+      setLanguage(initialLanguage);
+    </script>
   </body>
 </html>
