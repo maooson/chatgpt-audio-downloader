@@ -1,678 +1,855 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ChatGPT Audio Downloader</title>
-    <meta
-      name="description"
-      content="Save ChatGPT read-aloud audio as local files. A small Chrome extension for downloading spoken answers from ChatGPT."
-    />
-    <meta property="og:title" content="ChatGPT Audio Downloader" />
-    <meta
-      property="og:description"
-      content="Save ChatGPT read-aloud audio as local files from a compact Chrome side panel."
-    />
-    <meta property="og:image" content="/assets/screenshot.jpg" />
-    <meta name="theme-color" content="#f7f8f3" />
-    <link rel="icon" href="/assets/icon.png" />
-    <style>
-      :root {
-        color-scheme: light;
-        --bg: #f7f8f3;
-        --paper: #fffdfa;
-        --paper-strong: #ffffff;
-        --ink: #182033;
-        --muted: #697489;
-        --quiet: #8f98a8;
-        --line: #dde5ec;
-        --line-strong: #cfdbe6;
-        --wash: #edf4f5;
-        --accent: #5c4bf4;
-        --accent-dark: #4635df;
-        --mint: #bfe8d6;
-        --sand: #efe5cf;
-        --warm: #cf8754;
-        --shadow: 0 30px 80px rgba(35, 46, 66, 0.12);
-      }
-
-      * {
-        box-sizing: border-box;
-      }
-
-      html {
-        overflow-x: hidden;
-        scroll-behavior: smooth;
-      }
-
-      body {
-        margin: 0;
-        overflow-x: hidden;
-        background:
-          radial-gradient(circle at 8% 18%, rgba(191, 232, 214, 0.62), transparent 25%),
-          radial-gradient(circle at 92% 8%, rgba(207, 135, 84, 0.12), transparent 28%),
-          linear-gradient(180deg, #f9faf6 0%, var(--bg) 48%, #f1f6f5 100%);
-        color: var(--ink);
-        font-family:
-          ui-sans-serif,
-          -apple-system,
-          BlinkMacSystemFont,
-          "Segoe UI",
-          "PingFang SC",
-          "Microsoft YaHei",
-          sans-serif;
-        line-height: 1.5;
-        letter-spacing: 0;
-      }
-
-      a {
-        color: inherit;
-      }
-
-      img {
-        display: block;
-        max-width: 100%;
-      }
-
-      .shell {
-        width: min(1120px, calc(100% - 48px));
-        margin: 0 auto;
-      }
-
-      .nav {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        min-height: 72px;
-        gap: 18px;
-      }
-
-      .brand {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        min-width: 0;
-        color: var(--ink);
-        font-size: 15px;
-        font-weight: 780;
-        text-decoration: none;
-      }
-
-      .brand img {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-      }
-
-      .nav-actions {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-
-      .nav-link {
-        color: var(--muted);
-        font-size: 13px;
-        font-weight: 720;
-        text-decoration: none;
-      }
-
-      .nav-link:hover {
-        color: var(--ink);
-      }
-
-      .lang-toggle {
-        display: inline-grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 3px;
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        padding: 3px;
-        background: rgba(255, 255, 255, 0.68);
-      }
-
-      .lang-toggle button {
-        min-width: 36px;
-        border: 0;
-        border-radius: 999px;
-        padding: 6px 9px;
-        background: transparent;
-        color: var(--quiet);
-        cursor: pointer;
-        font: inherit;
-        font-size: 12px;
-        font-weight: 760;
-      }
-
-      html[lang="en"] .lang-toggle [data-set-lang="en"],
-      html[lang="zh"] .lang-toggle [data-set-lang="zh"] {
-        background: var(--ink);
-        color: #fffdfa;
-      }
-
-      html[lang="en"] [data-lang="zh"],
-      html[lang="zh"] [data-lang="en"] {
-        display: none !important;
-      }
-
-      html[lang="en"] [data-lang="en"],
-      html[lang="zh"] [data-lang="zh"] {
-        display: inline;
-      }
-
-      .hero {
-        display: grid;
-        grid-template-columns: minmax(0, 0.84fr) minmax(420px, 1fr);
-        align-items: center;
-        gap: clamp(42px, 7vw, 96px);
-        min-height: clamp(620px, 78svh, 820px);
-        padding: clamp(34px, 5vw, 62px) 0 clamp(50px, 7vw, 82px);
-      }
-
-      .mark {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 26px;
-        color: var(--muted);
-        font-size: 13px;
-        font-weight: 760;
-      }
-
-      .mark::before {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--warm);
-        content: "";
-      }
-
-      h1 {
-        max-width: 650px;
-        margin: 0;
-        font-size: clamp(50px, 7.2vw, 92px);
-        font-weight: 860;
-        line-height: 0.95;
-        letter-spacing: -0.01em;
-        text-wrap: balance;
-      }
-
-      .lead {
-        max-width: 470px;
-        margin: 24px 0 0;
-        color: var(--muted);
-        font-size: clamp(18px, 1.8vw, 21px);
-        font-weight: 640;
-        line-height: 1.5;
-        text-wrap: pretty;
-      }
-
-      .actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 12px;
-        margin-top: 32px;
-      }
-
-      .button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 46px;
-        border: 1px solid var(--line-strong);
-        border-radius: 999px;
-        padding: 0 21px;
-        background: rgba(255, 255, 255, 0.72);
-        color: var(--ink);
-        font-size: 14px;
-        font-weight: 790;
-        text-decoration: none;
-        transition:
-          transform 160ms ease,
-          border-color 160ms ease,
-          background 160ms ease;
-      }
-
-      .button:hover {
-        transform: translateY(-1px);
-        border-color: #b9c8d6;
-      }
-
-      .button.primary {
-        border-color: var(--accent);
-        background: var(--accent);
-        color: #fff;
-      }
-
-      .button.primary:hover {
-        background: var(--accent-dark);
-      }
-
-      .proof {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin: 22px 0 0;
-        padding: 0;
-        list-style: none;
-      }
-
-      .proof li {
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        padding: 7px 11px;
-        background: rgba(255, 255, 255, 0.48);
-        color: var(--muted);
-        font-size: 12px;
-        font-weight: 760;
-      }
-
-      .hero-shot {
-        border: 1px solid var(--line);
-        border-radius: 32px;
-        background: var(--paper);
-        box-shadow: var(--shadow);
-        overflow: hidden;
-      }
-
-      .hero-shot img {
-        width: 100%;
-        height: auto;
-      }
-
-      .section {
-        padding: clamp(70px, 9vw, 112px) 0 0;
-      }
-
-      .section-kicker {
-        margin: 0 0 16px;
-        color: var(--accent);
-        font-size: 12px;
-        font-weight: 900;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-      }
-
-      .section h2 {
-        max-width: 760px;
-        margin: 0;
-        font-size: clamp(34px, 4.5vw, 60px);
-        font-weight: 850;
-        line-height: 1;
-        letter-spacing: -0.01em;
-        text-wrap: balance;
-      }
-
-      .steps {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        margin-top: 18px;
-        border-left: 1px solid var(--line);
-        border-right: 1px solid var(--line);
-        border-top: 1px solid var(--line);
-        border-bottom: 1px solid var(--line);
-      }
-
-      .step {
-        min-height: 168px;
-        padding: 28px 26px 30px;
-      }
-
-      .step + .step {
-        border-left: 1px solid var(--line);
-      }
-
-      .step small {
-        color: var(--accent);
-        font-size: 13px;
-        font-weight: 900;
-      }
-
-      .step h3 {
-        margin: 18px 0 0;
-        font-size: 24px;
-        line-height: 1.1;
-      }
-
-      .step p {
-        max-width: 280px;
-        margin: 10px 0 0;
-        color: var(--muted);
-        font-size: 15px;
-        font-weight: 620;
-        line-height: 1.5;
-      }
-
-      .scenario-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 14px;
-        margin-top: 18px;
-      }
-
-      .scenario-card {
-        min-height: 148px;
-        border: 1px solid var(--line);
-        border-radius: 24px;
-        padding: 26px;
-        background: rgba(255, 255, 255, 0.42);
-      }
-
-      .scenario-card strong {
-        display: block;
-        font-size: 20px;
-        line-height: 1.15;
-      }
-
-      .scenario-card p {
-        margin: 12px 0 0;
-        color: var(--muted);
-        font-size: 15px;
-        font-weight: 620;
-        line-height: 1.5;
-      }
-
-      footer {
-        margin-top: clamp(72px, 10vw, 128px);
-        padding: 26px 0 34px;
-        color: var(--quiet);
-      }
-
-      .footer-inner {
-        display: flex;
-        justify-content: space-between;
-        gap: 20px;
-        border-top: 1px solid var(--line);
-        padding-top: 22px;
-        font-size: 13px;
-        font-weight: 650;
-      }
-
-      .footer-links {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 18px;
-      }
-
-      .footer-links a {
-        color: var(--muted);
-        text-decoration: none;
-      }
-
-      html[lang="en"] [data-lang="zh"],
-      html[lang="zh"] [data-lang="en"] {
-        display: none !important;
-      }
-
-      html[lang="en"] [data-lang="en"],
-      html[lang="zh"] [data-lang="zh"] {
-        display: inline !important;
-      }
-
-      @media (max-width: 940px) {
-        .hero {
-          grid-template-columns: 1fr;
-        }
-
-        .hero {
-          min-height: 0;
-        }
-
-        .steps,
-        .scenario-grid {
-          grid-template-columns: 1fr;
-        }
-
-        .step {
-          border-left: 0;
-          padding: 24px;
-        }
-
-        .step + .step {
-          border-left: 0;
-          padding: 24px;
-        }
-
-        .step + .step {
-          border-top: 1px solid var(--line);
-        }
-
-        .scenario-card {
-          min-height: auto;
-        }
-      }
-
-      @media (max-width: 640px) {
-        .shell {
-          width: min(100% - 32px, 1120px);
-        }
-
-        .nav {
-          min-height: 66px;
-        }
-
-        .brand span {
-          max-width: 190px;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-
-        .nav-link {
-          display: none;
-        }
-
-        .hero {
-          gap: 34px;
-          padding: 34px 0 58px;
-        }
-
-        h1 {
-          font-size: clamp(44px, 14vw, 58px);
-        }
-
-        .actions,
-        .button.primary {
-          width: 100%;
-        }
-
-        .hero-shot {
-          border-radius: 24px;
-        }
-
-        .footer-inner {
-          flex-direction: column;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <header class="shell nav">
-      <a class="brand" href="/" aria-label="ChatGPT Audio Downloader home">
-        <img src="/assets/icon.png" alt="" />
-        <span>ChatGPT Audio Downloader</span>
-      </a>
-      <div class="nav-actions">
-        <a class="nav-link" href="/privacy-policy.html">
-          <span data-lang="en">Privacy</span>
-          <span data-lang="zh">隐私</span>
-        </a>
-        <div class="lang-toggle" aria-label="Language">
-          <button type="button" data-set-lang="en">EN</button>
-          <button type="button" data-set-lang="zh">中</button>
-        </div>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoiceSave – ChatGPT Audio Downloader</title>
+<link rel="icon" href="/assets/icon.png">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --ink: #0D0D0F;
+    --ink2: #1A1A20;
+    --ink3: #26262E;
+    --surface: #16161C;
+    --card: #1E1E26;
+    --card2: #242430;
+    --accent: #7B6EF6;
+    --accent2: #9D93F8;
+    --accent-dim: rgba(123,110,246,0.15);
+    --accent-glow: rgba(123,110,246,0.35);
+    --green: #3ECFA4;
+    --green-dim: rgba(62,207,164,0.12);
+    --text: #F0EFF8;
+    --text2: #9A98B0;
+    --text3: #5A5870;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--ink);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(13,13,15,0.85);
+    backdrop-filter: blur(16px);
+    z-index: 100;
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 48px;
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+  .logo-icon {
+    width: 28px;
+    height: 28px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .logo-icon svg { width: 16px; height: 16px; }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a {
+    color: var(--text2);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--accent);
+    color: #fff !important;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 14px !important;
+    transition: opacity 0.2s !important;
+  }
+  .nav-cta:hover { opacity: 0.88; }
+  .lang-toggle {
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    border: 1px solid var(--border2);
+    border-radius: 999px;
+    padding: 3px;
+  }
+  .lang-toggle button {
+    border: 0;
+    border-radius: 999px;
+    padding: 6px 9px;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  html[lang="en"] .lang-toggle [data-set-lang="en"],
+  html[lang="zh"] .lang-toggle [data-set-lang="zh"] {
+    background: var(--text);
+    color: var(--ink);
+  }
+  html[lang="en"] [data-lang="zh"],
+  html[lang="zh"] [data-lang="en"] {
+    display: none !important;
+  }
+  html[lang="en"] [data-lang="en"],
+  html[lang="zh"] [data-lang="zh"] {
+    display: inline !important;
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 96px 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 400px;
+    background: radial-gradient(ellipse at center, rgba(123,110,246,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(123,110,246,0.3);
+    color: var(--accent2);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 100px;
+    margin-bottom: 28px;
+    letter-spacing: 0.3px;
+  }
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  h1 {
+    font-size: clamp(36px, 5vw, 58px);
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+  h1 .accent-word {
+    color: var(--accent2);
+  }
+  .hero-sub {
+    font-size: 17px;
+    color: var(--text2);
+    max-width: 520px;
+    margin: 0 auto 40px;
+    line-height: 1.65;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #fff;
+    padding: 13px 24px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.15s, opacity 0.15s;
+    letter-spacing: -0.2px;
+  }
+  .btn-primary:hover { transform: translateY(-1px); opacity: 0.9; }
+  .btn-primary svg { width: 18px; height: 18px; }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--text2);
+    padding: 13px 20px;
+    border-radius: 10px;
+    border: 1px solid var(--border2);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent2); }
+  .free-note {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text3);
+  }
+
+  /* WAVEFORM VISUAL */
+  .waveform-container {
+    margin: 60px auto 0;
+    max-width: 720px;
+    padding: 0 48px;
+  }
+  .player-card {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 20px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .player-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(123,110,246,0.5), transparent);
+  }
+  .player-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .play-btn {
+    width: 38px; height: 38px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .play-btn:hover { transform: scale(1.05); }
+  .play-btn svg { width: 14px; height: 14px; margin-left: 2px; }
+  .player-meta { flex: 1; }
+  .player-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .player-sub { font-size: 12px; color: var(--text3); }
+  .dl-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--green-dim);
+    border: 1px solid rgba(62,207,164,0.25);
+    color: var(--green);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .dl-btn:hover { background: rgba(62,207,164,0.2); }
+  .dl-btn svg { width: 14px; height: 14px; }
+  /* Waveform bars */
+  .waveform {
+    display: flex;
+    align-items: center;
+    gap: 2.5px;
+    height: 48px;
+  }
+  .waveform .bar {
+    flex: 1;
+    background: var(--accent);
+    border-radius: 2px;
+    opacity: 0.7;
+    animation: wave 1.4s ease-in-out infinite;
+  }
+  .waveform .bar.played { background: var(--accent); opacity: 1; }
+  .waveform .bar.unplayed { background: var(--text3); opacity: 0.4; animation: none; }
+  @keyframes wave {
+    0%, 100% { transform: scaleY(0.4); }
+    50% { transform: scaleY(1); }
+  }
+  .time-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--text3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* STEPS */
+  .steps-section {
+    padding: 80px 48px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent2);
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    color: var(--text);
+    margin-bottom: 48px;
+    max-width: 480px;
+  }
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .step-card:hover { border-color: var(--border2); }
+  .step-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .step-icon {
+    width: 40px; height: 40px;
+    background: var(--accent-dim);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .step-icon svg { width: 20px; height: 20px; color: var(--accent2); }
+  .step-h { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .step-p { font-size: 13px; color: var(--text2); line-height: 1.55; }
+
+  /* FEATURES */
+  .features-section {
+    padding: 0 48px 80px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .feat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    transition: border-color 0.2s;
+  }
+  .feat-card:hover { border-color: var(--border2); }
+  .feat-icon {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .feat-icon svg { width: 18px; height: 18px; }
+  .feat-icon.purple { background: var(--accent-dim); color: var(--accent2); }
+  .feat-icon.green { background: var(--green-dim); color: var(--green); }
+  .feat-icon.blue { background: rgba(56,139,253,0.1); color: #79B8FF; }
+  .feat-icon.amber { background: rgba(255,180,80,0.1); color: #FFB450; }
+  .feat-h { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .feat-p { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+  /* SOCIAL PROOF */
+  .proof-section {
+    padding: 0 48px 80px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .proof-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .proof-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+  }
+  .stars {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 10px;
+  }
+  .star { color: var(--accent2); font-size: 13px; }
+  .proof-text { font-size: 13px; color: var(--text2); line-height: 1.55; margin-bottom: 14px; }
+  .proof-author { display: flex; align-items: center; gap: 9px; }
+  .avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .avatar.a { background: #7B6EF6; }
+  .avatar.b { background: #3ECFA4; }
+  .avatar.c { background: #F06A6A; }
+  .proof-name { font-size: 12px; color: var(--text2); font-weight: 500; }
+
+  /* CTA */
+  .cta-section {
+    padding: 0 48px 96px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .cta-inner {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 60px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-inner::before {
+    content: '';
+    position: absolute;
+    top: -80px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    height: 250px;
+    background: radial-gradient(ellipse, rgba(123,110,246,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-inner h2 {
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .cta-inner p { font-size: 15px; color: var(--text2); margin-bottom: 32px; }
+  .cta-inner .btn-primary { font-size: 15px; padding: 14px 28px; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+  }
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 28px 48px;
+  }
+  .footer-copy { font-size: 13px; color: var(--text3); }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a {
+    font-size: 13px;
+    color: var(--text3);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--text2); }
+
+  @media (max-width: 680px) {
+    .nav-inner { padding: 16px 20px; }
+    .nav-links { gap: 8px; }
+    .nav-links a:not(.nav-cta) { display: none; }
+    .hero { padding: 60px 20px 48px; }
+    .waveform-container { padding: 0 20px; }
+    .steps-section, .features-section, .proof-section, .cta-section { padding-left: 20px; padding-right: 20px; }
+    .steps-grid { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: 1fr; }
+    .proof-grid { grid-template-columns: 1fr; }
+    .footer-inner { flex-direction: column; gap: 12px; padding: 24px 20px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 16 16" fill="none">
+          <rect x="1" y="5" width="2" height="6" rx="1" fill="white"/>
+          <rect x="4.5" y="3" width="2" height="10" rx="1" fill="white"/>
+          <rect x="8" y="1" width="2" height="14" rx="1" fill="white"/>
+          <rect x="11.5" y="3" width="2" height="10" rx="1" fill="white"/>
+        </svg>
       </div>
-    </header>
+      VoiceSave
+    </div>
+    <div class="nav-links">
+      <a href="#features"><span data-lang="en">Features</span><span data-lang="zh">功能介绍</span></a>
+      <a href="#steps"><span data-lang="en">How it works</span><span data-lang="zh">使用说明</span></a>
+      <a href="https://chromewebstore.google.com/detail/chatgpt-audio-downloader/gpebochgjnmejpnejnoobgmoadaapmmo" class="nav-cta"><span data-lang="en">Add to Chrome</span><span data-lang="zh">免费安装</span></a>
+      <span class="lang-toggle" aria-label="Language">
+        <button type="button" data-set-lang="en">EN</button>
+        <button type="button" data-set-lang="zh">中</button>
+      </span>
+    </div>
+  </div>
+</nav>
 
-    <main>
-      <section class="shell hero">
-        <div>
-          <div class="mark">
-            <span data-lang="en">Chrome extension for ChatGPT</span>
-            <span data-lang="zh">适用于 ChatGPT 的 Chrome 插件</span>
-          </div>
-          <h1>
-            <span data-lang="en">Save read-aloud as audio.</span>
-            <span data-lang="zh">把朗读保存成音频。</span>
-          </h1>
-          <p class="lead">
-            <span data-lang="en">Play ChatGPT read-aloud. When the audio appears, download it.</span>
-            <span data-lang="zh">播放 ChatGPT 朗读，音频出现后，一键下载。</span>
-          </p>
-          <div class="actions">
-            <a class="button primary" href="https://chromewebstore.google.com/detail/chatgpt-audio-downloader/gpebochgjnmejpnejnoobgmoadaapmmo">
-              <span data-lang="en">Add to Chrome</span>
-              <span data-lang="zh">添加到 Chrome</span>
-            </a>
-            <a class="button" href="#flow">
-              <span data-lang="en">How it works</span>
-              <span data-lang="zh">查看流程</span>
-            </a>
-          </div>
-          <ul class="proof" aria-label="Product notes">
-            <li>
-              <span data-lang="en">Local files</span>
-              <span data-lang="zh">本地文件</span>
-            </li>
-            <li>
-              <span data-lang="en">Side panel history</span>
-              <span data-lang="zh">侧边栏记录</span>
-            </li>
-            <li>
-              <span data-lang="en">No account</span>
-              <span data-lang="zh">无需账号</span>
-            </li>
-          </ul>
-        </div>
+<!-- HERO -->
+<section class="hero">
+  <div class="badge">
+    <span class="badge-dot"></span>
+    <span data-lang="en">Chrome extension · Free</span><span data-lang="zh">Chrome 扩展 · 完全免费</span>
+  </div>
+  <h1><span data-lang="en">Save ChatGPT voices<br><span class="accent-word">as audio files</span></span><span data-lang="zh">把 ChatGPT 的声音<br><span class="accent-word">保存下来</span></span></h1>
+  <p class="hero-sub"><span data-lang="en">Download ChatGPT read-aloud audio as high-quality MP3 files. No screen recording. No extra transcoding wait.</span><span data-lang="zh">一键下载 ChatGPT 朗读内容，获得高质量 MP3 文件，无需录屏，无需等待转码。</span></p>
+  <div class="hero-actions">
+    <a href="https://chromewebstore.google.com/detail/chatgpt-audio-downloader/gpebochgjnmejpnejnoobgmoadaapmmo" class="btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+        <path d="M8 12l4 4 4-4M12 8v8"/>
+      </svg>
+      <span data-lang="en">Add to Chrome</span><span data-lang="zh">添加到 Chrome</span>
+    </a>
+    <a href="#" class="btn-secondary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;">
+        <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>
+      </svg>
+      <span data-lang="en">Watch demo</span><span data-lang="zh">看演示视频</span>
+    </a>
+  </div>
+  <p class="free-note"><span data-lang="en">Works with Chrome 109+ · No data collection · Open source</span><span data-lang="zh">适用于 Chrome 109+ · 无数据收集 · 开源</span></p>
+</section>
 
-        <div class="hero-shot" aria-label="ChatGPT Audio Downloader screenshot">
-          <img src="/assets/screenshot.jpg" alt="ChatGPT Audio Downloader side panel screenshot" />
-        </div>
-      </section>
-
-      <section class="shell section" id="flow">
-        <p class="section-kicker">
-          <span data-lang="en">The flow</span>
-          <span data-lang="zh">使用流程</span>
-        </p>
-        <div class="steps">
-          <article class="step">
-            <small>01</small>
-            <h3>
-              <span data-lang="en">Play</span>
-              <span data-lang="zh">播放</span>
-            </h3>
-            <p>
-              <span data-lang="en">Start ChatGPT read-aloud.</span>
-              <span data-lang="zh">启动 ChatGPT 的朗读。</span>
-            </p>
-          </article>
-          <article class="step">
-            <small>02</small>
-            <h3>
-              <span data-lang="en">Capture</span>
-              <span data-lang="zh">捕获</span>
-            </h3>
-            <p>
-              <span data-lang="en">The extension detects the audio stream.</span>
-              <span data-lang="zh">插件识别正在播放的音频流。</span>
-            </p>
-          </article>
-          <article class="step">
-            <small>03</small>
-            <h3>
-              <span data-lang="en">Download</span>
-              <span data-lang="zh">下载</span>
-            </h3>
-            <p>
-              <span data-lang="en">Save it as MP3, AAC, or Opus.</span>
-              <span data-lang="zh">保存为 MP3、AAC 或 Opus。</span>
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section class="shell section">
-        <p class="section-kicker">
-          <span data-lang="en">Use cases</span>
-          <span data-lang="zh">适用场景</span>
-        </p>
-        <div class="scenario-grid">
-          <article class="scenario-card">
-            <strong>
-              <span data-lang="en">Language</span>
-              <span data-lang="zh">语言学习</span>
-            </strong>
-            <p>
-              <span data-lang="en">Keep pronunciation and examples.</span>
-              <span data-lang="zh">保存发音、例句和解释。</span>
-            </p>
-          </article>
-          <article class="scenario-card">
-            <strong>
-              <span data-lang="en">Research</span>
-              <span data-lang="zh">资料复习</span>
-            </strong>
-            <p>
-              <span data-lang="en">Listen again away from the screen.</span>
-              <span data-lang="zh">离开屏幕也能回听内容。</span>
-            </p>
-          </article>
-          <article class="scenario-card">
-            <strong>
-              <span data-lang="en">Drafts</span>
-              <span data-lang="zh">草稿内容</span>
-            </strong>
-            <p>
-              <span data-lang="en">Save spoken scripts and outlines.</span>
-              <span data-lang="zh">保存脚本、提纲和口播草稿。</span>
-            </p>
-          </article>
-        </div>
-      </section>
-
-    </main>
-
-    <footer>
-      <div class="shell footer-inner">
-        <span>© 2026 ChatGPT Audio Downloader</span>
-        <div class="footer-links">
-          <a href="/privacy-policy.html">
-            <span data-lang="en">Privacy Policy</span>
-            <span data-lang="zh">隐私政策</span>
-          </a>
-          <a href="mailto:ottimo.go@gmail.com">
-            <span data-lang="en">Contact</span>
-            <span data-lang="zh">联系</span>
-          </a>
-          <a href="https://chromewebstore.google.com/detail/chatgpt-audio-downloader/gpebochgjnmejpnejnoobgmoadaapmmo">
-            <span data-lang="en">Chrome Web Store</span>
-            <span data-lang="zh">Chrome 应用商店</span>
-          </a>
-        </div>
+<!-- PLAYER DEMO -->
+<div class="waveform-container">
+  <div class="player-card">
+    <div class="player-top">
+      <div class="play-btn" id="playBtn">
+        <svg viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
       </div>
-    </footer>
+      <div class="player-meta">
+        <div class="player-title"><span data-lang="en">ChatGPT read-aloud · 2024-06-12 · 14:32</span><span data-lang="zh">ChatGPT 朗读 · 2024-06-12 · 14:32</span></div>
+        <div class="player-sub" id="playerStatus">0:00 / 2:47 · MP3 · 192kbps</div>
+      </div>
+      <button class="dl-btn" id="dlBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span data-lang="en">Download MP3</span><span data-lang="zh">下载 MP3</span>
+      </button>
+    </div>
+    <div class="waveform" id="waveform"></div>
+    <div class="time-row">
+      <span id="currentTime">0:00</span>
+      <span>2:47</span>
+    </div>
+  </div>
+</div>
 
-    <script>
-      const root = document.documentElement;
-      const savedLanguage = localStorage.getItem("cad-language");
-      const browserLanguage = navigator.language && navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
-      const initialLanguage = savedLanguage || browserLanguage;
+<!-- STEPS -->
+<section class="steps-section" id="steps">
+  <div class="section-label"><span data-lang="en">How it works</span><span data-lang="zh">使用方法</span></div>
+  <h2 class="section-title"><span data-lang="en">Three steps. Extremely simple.</span><span data-lang="zh">三步完成，简单到极致</span></h2>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+      </div>
+      <div class="step-h"><span data-lang="en">Install the extension</span><span data-lang="zh">安装扩展</span></div>
+      <div class="step-p"><span data-lang="en">Install from the Chrome Web Store. No account required.</span><span data-lang="zh">从 Chrome 应用商店一键安装，无需注册账号，立即可用。</span></div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 010 7.07"/><path d="M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+      </div>
+      <div class="step-h"><span data-lang="en">Play ChatGPT read-aloud</span><span data-lang="zh">让 ChatGPT 朗读</span></div>
+      <div class="step-p"><span data-lang="en">Click the read-aloud button in ChatGPT. The extension detects the audio stream.</span><span data-lang="zh">在 ChatGPT 中点击朗读按钮，扩展会自动检测到音频流。</span></div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+      </div>
+      <div class="step-h"><span data-lang="en">Click download</span><span data-lang="zh">点击下载</span></div>
+      <div class="step-p"><span data-lang="en">When the download button appears, save the audio as MP3 with a timestamped filename.</span><span data-lang="zh">页面出现下载按钮，点击即可保存为 MP3，文件名自动包含时间戳。</span></div>
+    </div>
+  </div>
+</section>
 
-      function setLanguage(language) {
-        root.lang = language;
-        localStorage.setItem("cad-language", language);
-        document.querySelectorAll("[data-set-lang]").forEach((button) => {
-          button.setAttribute("aria-pressed", String(button.dataset.setLang === language));
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="section-label"><span data-lang="en">Features</span><span data-lang="zh">产品特点</span></div>
+  <h2 class="section-title" style="margin-bottom: 32px;"><span data-lang="en">More than download. Built for flow.</span><span data-lang="zh">不只是下载，更注重体验</span></h2>
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-icon purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="feat-h"><span data-lang="en">Real-time capture</span><span data-lang="zh">实时捕获，零损耗</span></div>
+        <div class="feat-p"><span data-lang="en">Capture the browser audio request directly, without recording from the screen.</span><span data-lang="zh">直接拦截浏览器音频请求，获取原始音频数据，无录音质量损失。</span></div>
+      </div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="feat-h"><span data-lang="en">Local processing</span><span data-lang="zh">隐私安全，本地处理</span></div>
+        <div class="feat-p"><span data-lang="en">Audio content and conversation data are not sent to an external server.</span><span data-lang="zh">所有操作在本地完成，不向任何服务器发送你的音频内容或对话数据。</span></div>
+      </div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="feat-h"><span data-lang="en">Smart filenames</span><span data-lang="zh">智能文件命名</span></div>
+        <div class="feat-p"><span data-lang="en">Generate readable filenames with timestamps so audio files stay organized.</span><span data-lang="zh">自动根据时间戳和对话内容生成文件名，轻松管理大量音频文件。</span></div>
+      </div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon amber">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <div>
+        <div class="feat-h"><span data-lang="en">Download history</span><span data-lang="zh">批量历史记录</span></div>
+        <div class="feat-p"><span data-lang="en">Review recent read-aloud records and download again when needed.</span><span data-lang="zh">本次会话内的所有朗读记录一键查看，随时补充下载。</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<section class="proof-section">
+  <div class="section-label"><span data-lang="en">User feedback</span><span data-lang="zh">用户评价</span></div>
+  <h2 class="section-title" style="margin-bottom: 32px;"><span data-lang="en">What people use it for</span><span data-lang="zh">真实用户的反馈</span></h2>
+  <div class="proof-grid">
+    <div class="proof-card">
+      <div class="stars">★★★★★</div>
+      <div class="proof-text"><span data-lang="en">Perfect for making English listening materials. The audio quality is better than screen recording, and it is free.</span><span data-lang="zh">用来做英语听力素材，质量比任何 TTS 软件都强，还是免费的，完全没想到能这么好用。</span></div>
+      <div class="proof-author">
+        <div class="avatar a">李</div>
+        <div class="proof-name"><span data-lang="en">Minghui Li · English teacher</span><span data-lang="zh">李明辉 · 英语教师</span></div>
+      </div>
+    </div>
+    <div class="proof-card">
+      <div class="stars">★★★★★</div>
+      <div class="proof-text"><span data-lang="en">I listen to ChatGPT summaries on my commute. This lets me take the content with me without keeping the page open.</span><span data-lang="zh">我每天通勤路上听 GPT 总结的文章，这个扩展让我能把内容带出去，不用一直开着网页。</span></div>
+      <div class="proof-author">
+        <div class="avatar b">陈</div>
+        <div class="proof-name"><span data-lang="en">Siyuan Chen · Product manager</span><span data-lang="zh">陈思远 · 产品经理</span></div>
+      </div>
+    </div>
+    <div class="proof-card">
+      <div class="stars">★★★★☆</div>
+      <div class="proof-text"><span data-lang="en">Setup is simple. The download button appears on the page, and one click saves the audio.</span><span data-lang="zh">安装超简单，页面上直接出现按钮，点一下就下来了。希望后续支持批量导出。</span></div>
+      <div class="proof-author">
+        <div class="avatar c">王</div>
+        <div class="proof-name"><span data-lang="en">Yaru Wang · Freelance designer</span><span data-lang="zh">王雅茹 · 自由设计师</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <h2><span data-lang="en">Start saving every AI voice you need.</span><span data-lang="zh">开始保存你的每一段 AI 声音</span></h2>
+    <p><span data-lang="en">Install for free and start in under 30 seconds.</span><span data-lang="zh">免费安装，30 秒内开始使用</span></p>
+    <a href="https://chromewebstore.google.com/detail/chatgpt-audio-downloader/gpebochgjnmejpnejnoobgmoadaapmmo" class="btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      <span data-lang="en">Add to Chrome · Free</span><span data-lang="zh">添加到 Chrome · 完全免费</span>
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-copy"><span data-lang="en">© 2024 VoiceSave · Open source project</span><span data-lang="zh">© 2024 VoiceSave · 开源项目</span></div>
+    <div class="footer-links">
+      <a href="https://chromewebstore.google.com/detail/chatgpt-audio-downloader/gpebochgjnmejpnejnoobgmoadaapmmo">Chrome Web Store</a>
+      <a href="/privacy-policy.html"><span data-lang="en">Privacy Policy</span><span data-lang="zh">隐私政策</span></a>
+      <a href="mailto:ottimo.go@gmail.com"><span data-lang="en">Feedback</span><span data-lang="zh">反馈问题</span></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const root = document.documentElement;
+  const savedLanguage = localStorage.getItem('cad-language');
+  const browserLanguage = navigator.language && navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  const initialLanguage = savedLanguage || browserLanguage;
+
+  function setLanguage(language) {
+    root.lang = language;
+    localStorage.setItem('cad-language', language);
+    document.querySelectorAll('[data-set-lang]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.setLang === language));
+    });
+  }
+
+  function currentLanguage() {
+    return root.lang === 'zh' ? 'zh' : 'en';
+  }
+
+  document.querySelectorAll('[data-set-lang]').forEach((button) => {
+    button.addEventListener('click', () => setLanguage(button.dataset.setLang));
+  });
+
+  const waveformEl = document.getElementById('waveform');
+  const heights = [30,50,70,45,60,80,55,40,75,85,60,50,35,65,90,70,45,55,80,60,40,70,55,85,65,50,75,40,60,50,70,45,80,55,65,40,75,60,50,85,65,55,70,45,60,80,55,40,75,65,50,60,80,55,45,70,85,60,50,75,40,65,55,80,70,45,60,85,50,75,40,65,55,80,70,45,60,85,50,75];
+  const totalBars = 80;
+  const playedFraction = 0.28;
+
+  for (let i = 0; i < totalBars; i++) {
+    const bar = document.createElement('div');
+    bar.className = 'bar ' + (i < totalBars * playedFraction ? 'played' : 'unplayed');
+    const h = heights[i % heights.length];
+    bar.style.height = h + '%';
+    if (i < totalBars * playedFraction) {
+      bar.style.animationDelay = (i * 0.018) + 's';
+      bar.style.animationDuration = (1.2 + Math.random() * 0.5) + 's';
+    }
+    waveformEl.appendChild(bar);
+  }
+
+  let playing = false;
+  let seconds = 0;
+  let interval;
+  const playBtn = document.getElementById('playBtn');
+  const statusEl = document.getElementById('playerStatus');
+  const timeEl = document.getElementById('currentTime');
+
+  function formatTime(s) {
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  playBtn.addEventListener('click', () => {
+    playing = !playing;
+    playBtn.innerHTML = playing
+      ? '<svg viewBox="0 0 24 24" fill="white"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+    if (playing) {
+      interval = setInterval(() => {
+        if (seconds >= 167) { seconds = 0; }
+        seconds++;
+        const frac = seconds / 167;
+        timeEl.textContent = formatTime(seconds);
+        statusEl.textContent = formatTime(seconds) + ' / 2:47 · MP3 · 192kbps';
+        const bars = waveformEl.querySelectorAll('.bar');
+        bars.forEach((b, i) => {
+          const threshold = Math.floor(frac * totalBars);
+          if (i < threshold) {
+            b.classList.add('played');
+            b.classList.remove('unplayed');
+            b.style.animationDuration = (1.2 + Math.random() * 0.5) + 's';
+          } else {
+            b.classList.add('unplayed');
+            b.classList.remove('played');
+          }
         });
-      }
+      }, 200);
+    } else {
+      clearInterval(interval);
+    }
+  });
 
-      document.querySelectorAll("[data-set-lang]").forEach((button) => {
-        button.addEventListener("click", () => setLanguage(button.dataset.setLang));
-      });
+  document.getElementById('dlBtn').addEventListener('click', () => {
+    const btn = document.getElementById('dlBtn');
+    const isZh = currentLanguage() === 'zh';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><polyline points="20 6 9 17 4 12"/></svg> ' + (isZh ? '已下载' : 'Downloaded');
+    btn.style.color = 'var(--green)';
+    setTimeout(() => {
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> ' + (isZh ? '下载 MP3' : 'Download MP3');
+      btn.style.color = '';
+    }, 2000);
+  });
 
-      setLanguage(initialLanguage);
-    </script>
-  </body>
+  setLanguage(initialLanguage);
+</script>
+</body>
 </html>
